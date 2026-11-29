@@ -2429,12 +2429,236 @@ assert.equal(chinaSouthAfricaResidual.rows[0].valueUsd, 3186331);
 assert.notEqual(chinaSouthAfricaResidual.rows[0].valueUsd, southAfricaZircon.rows[0].valueUsd);
 assert.notEqual(chinaSouthAfricaResidual.rows[0].valueUsd, southAfricaTitanium.rows[0].valueUsd);
 
-for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590"]) {
+const zimbabweTobacco = queryTrade(db, {
+  reporterIso3: "ZWE",
+  partnerIso3: "CHN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(zimbabweTobacco.total, 1);
+assert.equal(zimbabweTobacco.rows[0].product, "Tobacco, stemmed or stripped");
+assert.equal(zimbabweTobacco.rows[0].category, "Agricultural raw materials");
+assert.equal(zimbabweTobacco.rows[0].quantityUnit, "kg");
+assert.equal(zimbabweTobacco.rows[0].quantity, 68738674);
+assert.equal(zimbabweTobacco.rows[0].netWeightKg, 68738674);
+assert.ok(Math.abs(zimbabweTobacco.rows[0].valueUsd - 627946907.139) < 0.01, zimbabweTobacco.rows[0].valueUsd);
+
+const chinaZimbabweTobacco = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "ZWE",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(chinaZimbabweTobacco.total, 1);
+assert.equal(chinaZimbabweTobacco.rows[0].quantity, 79992000);
+assert.equal(chinaZimbabweTobacco.rows[0].valueUsd, 787911432);
+assert.notEqual(chinaZimbabweTobacco.rows[0].valueUsd, zimbabweTobacco.rows[0].valueUsd);
+
+const zimbabweUnstemmed = queryTrade(db, {
+  reporterIso3: "ZWE",
+  partnerIso3: "CHN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240110"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(zimbabweUnstemmed.total, 0);
+
+const chinaZimbabweUnstemmed = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "ZWE",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240110"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(chinaZimbabweUnstemmed.total, 0);
+
+const malawiTobacco = queryTrade(db, {
+  reporterIso3: "MWI",
+  partnerIso3: "CHN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(malawiTobacco.total, 1);
+assert.equal(malawiTobacco.rows[0].quantity, 2099200);
+assert.ok(Math.abs(malawiTobacco.rows[0].valueUsd - 17072336.787) < 0.01, malawiTobacco.rows[0].valueUsd);
+assert.notEqual(malawiTobacco.rows[0].valueUsd, zimbabweTobacco.rows[0].valueUsd);
+
+const chinaMalawiTobacco = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "MWI",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(chinaMalawiTobacco.total, 1);
+assert.equal(chinaMalawiTobacco.rows[0].quantity, 554400);
+assert.equal(chinaMalawiTobacco.rows[0].valueUsd, 3617072);
+assert.notEqual(chinaMalawiTobacco.rows[0].valueUsd, malawiTobacco.rows[0].valueUsd);
+
+const malawiUnstemmed = queryTrade(db, {
+  reporterIso3: "MWI",
+  partnerIso3: "CHN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240110"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(malawiUnstemmed.total, 0);
+
+const zambiaTobacco = queryTrade(db, {
+  reporterIso3: "ZMB",
+  partnerIso3: "CHN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(zambiaTobacco.total, 0);
+
+const chinaZambiaTobacco = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "ZMB",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(chinaZambiaTobacco.total, 1);
+assert.equal(chinaZambiaTobacco.rows[0].quantity, 10395000);
+assert.equal(chinaZambiaTobacco.rows[0].valueUsd, 95222032);
+assert.notEqual(chinaZambiaTobacco.rows[0].valueUsd, chinaZimbabweTobacco.rows[0].valueUsd);
+
+const indiaUnstemmed = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240110"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(indiaUnstemmed.total, 1);
+assert.equal(indiaUnstemmed.rows[0].product, "Tobacco, not stemmed or stripped");
+assert.equal(indiaUnstemmed.rows[0].quantityUnit, "kg");
+assert.equal(indiaUnstemmed.rows[0].quantity, 11827400);
+assert.ok(Math.abs(indiaUnstemmed.rows[0].valueUsd - 24317974.863) < 0.01, indiaUnstemmed.rows[0].valueUsd);
+
+const indiaStemmed = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(indiaStemmed.total, 1);
+assert.equal(indiaStemmed.rows[0].quantity, 17618530);
+assert.ok(Math.abs(indiaStemmed.rows[0].valueUsd - 88010887.798) < 0.01, indiaStemmed.rows[0].valueUsd);
+assert.notEqual(indiaStemmed.rows[0].valueUsd, indiaUnstemmed.rows[0].valueUsd);
+
+const egyptUnstemmed = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240110"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptUnstemmed.total, 1);
+assert.equal(egyptUnstemmed.rows[0].quantity, null);
+assert.equal(egyptUnstemmed.rows[0].netWeightKg, null);
+assert.equal(egyptUnstemmed.rows[0].quantityUnit, null);
+assert.ok(Math.abs(egyptUnstemmed.rows[0].valueUsd - 36278052.56) < 0.01, egyptUnstemmed.rows[0].valueUsd);
+assert.notEqual(egyptUnstemmed.rows[0].valueUsd, indiaUnstemmed.rows[0].valueUsd);
+
+const egyptStemmed = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptStemmed.total, 1);
+assert.equal(egyptStemmed.rows[0].quantity, null);
+assert.equal(egyptStemmed.rows[0].netWeightKg, null);
+assert.ok(Math.abs(egyptStemmed.rows[0].valueUsd - 22545288.515) < 0.01, egyptStemmed.rows[0].valueUsd);
+assert.notEqual(egyptStemmed.rows[0].valueUsd, egyptUnstemmed.rows[0].valueUsd);
+assert.notEqual(egyptStemmed.rows[0].valueUsd, indiaStemmed.rows[0].valueUsd);
+
+const tanzaniaTobacco = queryTrade(db, {
+  reporterIso3: "TZA",
+  partnerIso3: "ARE",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["240120"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(tanzaniaTobacco.total, 1);
+assert.equal(tanzaniaTobacco.rows[0].quantity, 6106340);
+assert.equal(tanzaniaTobacco.rows[0].netWeightKg, 6319940);
+assert.notEqual(tanzaniaTobacco.rows[0].quantity, tanzaniaTobacco.rows[0].netWeightKg);
+assert.ok(Math.abs(tanzaniaTobacco.rows[0].valueUsd - 28288207.24) < 0.01, tanzaniaTobacco.rows[0].valueUsd);
+
+const tobaccoPrice = queryPrices(db, {
+  codes: ["tobacco-us"],
+  from: "2026-07",
+  to: "2026-07",
+  page: 1,
+  perPage: 5,
+});
+assert.equal(tobaccoPrice.total, 1);
+assert.equal(tobaccoPrice.rows[0].priceUsd, 6775);
+assert.equal(tobaccoPrice.rows[0].unit, "USD/mt");
+assert.equal(tobaccoPrice.rows[0].relatedHs, null);
+assert.equal(tobaccoPrice.rows[0].name, "Tobacco, US import unit value");
+
+const tobaccoGap = queryPrices(db, {
+  codes: ["tobacco-us"],
+  from: "2026-08",
+  to: "2026-10",
+  page: 1,
+  perPage: 5,
+});
+assert.equal(tobaccoGap.total, 0);
+
+const tobaccoSeries = queryPrices(db, {
+  codes: ["tobacco-us"],
+  from: "2015-01",
+  to: "2026-10",
+  page: 1,
+  perPage: 1,
+});
+assert.equal(tobaccoSeries.total, 139);
+
+for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120"]) {
   const quote = queryPrices(db, { hsCode: code, from: "2015-01", to: "2026-10", page: 1, perPage: 5 });
   assert.equal(quote.total, 0, code);
 }
 
-for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108"]) {
+for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403"]) {
   const product = db.prepare("SELECT hs_code FROM products WHERE hs_code = ?").get(code);
   assert.equal(product, undefined, code);
 }
@@ -2544,4 +2768,7 @@ console.log("observatory tests passed", {
   southAfricaZirconUsd: southAfricaZircon.rows[0].valueUsd,
   rwandaResidualUsd: rwandaResidual.rows[0].valueUsd,
   chinaNigeriaResidualUsd: chinaNigeriaResidual.rows[0].valueUsd,
+  zimbabweTobaccoUsd: zimbabweTobacco.rows[0].valueUsd,
+  chinaZimbabweTobaccoUsd: chinaZimbabweTobacco.rows[0].valueUsd,
+  tobaccoUsdPerMt: tobaccoPrice.rows[0].priceUsd,
 });

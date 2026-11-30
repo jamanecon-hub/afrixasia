@@ -575,6 +575,38 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Unmanufactured tobacco, partly or wholly stemmed or stripped. Not unstemmed tobacco (240110), not tobacco refuse (240130), and not cigars, cigarettes, or other manufactured tobacco (2402, 2403). The Pink Sheet quote is a US import unit value for unmanufactured tobacco, not this line's bilateral unit value. Do not add this line to 240110. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "1201",
+    name: "Soybeans",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "heading",
+    note: "Soya beans, whether or not broken. This extract stores heading 1201, which covers seed (120110) and other beans (120190) when the reporter files the heading. The subheadings are not stored separately. Not crude soybean oil (150710), not other soybean oil (150790), and not soybean oilcake (2304). The Pink Sheet quote is a US Gulf or Rotterdam benchmark, not a bilateral unit value. Do not add this line to the oil or the meal. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150710",
+    name: "Soybean oil, crude",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Crude soybean oil, whether or not degummed. Not other soybean oil (150790), not soybeans (1201), and not soybean oilcake (2304). Not groundnut oil (1508) and not palm oil (1511). The Pink Sheet quote is crude degummed soybean oil, not a bilateral unit value and not a price for 150790. Do not add this line to 150790. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150790",
+    name: "Soybean oil, other",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Soybean oil and its fractions other than crude. Not crude soybean oil (150710), not soybeans (1201), and not soybean oilcake (2304). The Pink Sheet crude-oil quote is not this line's price. Do not add this line to 150710. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "2304",
+    name: "Soybean oilcake",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "heading",
+    note: "Oilcake and other solid residues from extracting soybean oil, whether or not ground or in pellets. Not soybeans (1201) and not soybean oil (150710 or 150790). Customs weight is not contained protein. The Pink Sheet quote is one published meal grade, not a bilateral unit value. Do not add this line to the beans or the oil. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1018,6 +1050,33 @@ export const PRICE_SERIES = [
     relatedHs: null,
     category: "Agricultural raw materials",
     note: "Unmanufactured tobacco, any origin, general imports into the United States, f.o.b. from September 2025 and c.i.f. before that. US dollars per metric ton. Not a bilateral unit value of unstemmed tobacco (240110) or stemmed tobacco (240120). Not tobacco refuse, cigarettes, or other manufactured tobacco. A month the workbook leaves blank was not published and is not zero.",
+  },
+  {
+    code: "soybeans",
+    name: "Soybeans",
+    unit: "USD/mt",
+    header: "Soybeans",
+    relatedHs: "1201",
+    category: "Food & agriculture",
+    note: "US soybeans, f.o.b. US Gulf from January 2025. From January 2021 through December 2024 the series is US Gulf yellow soybean #2, c.i.f. Rotterdam. From December 2007 through December 2020 the description sheet names US No. 2 yellow meal, c.i.f. Rotterdam, on this soybeans series, which is a different column from soybean meal. Before December 2007 it was US origin, nearest forward. US dollars per metric ton. Linked to soybeans (1201). Not crude soybean oil (150710), not other soybean oil (150790), not soybean oilcake (2304), and not a bilateral unit value. Not additive with the oil or meal quotes.",
+  },
+  {
+    code: "soybean-oil",
+    name: "Soybean oil",
+    unit: "USD/mt",
+    header: "Soybean oil",
+    relatedHs: "150710",
+    category: "Food & agriculture",
+    note: "Crude degummed soybean oil. F.o.b. US Gulf from January 2025. From January 2021 through December 2024 it is Dutch crude degummed, ex-works Dutch mills. From January 1999 through December 2020 it is Dutch crude degummed, f.o.b. Northwest Europe. Before 1999 it was crude, f.o.b. ex-mill Netherlands, nearest forward. US dollars per metric ton. Linked to crude soybean oil (150710). Not other soybean oil (150790), not soybeans (1201), not soybean oilcake (2304), and not a bilateral unit value. Not additive with the bean or meal quotes.",
+  },
+  {
+    code: "soybean-meal",
+    name: "Soybean meal",
+    unit: "USD/mt",
+    header: "Soybean meal",
+    relatedHs: "2304",
+    category: "Food & agriculture",
+    note: "One published meal grade. From January 2025, US soymeal, 48 percent protein, average weekly price, f.o.b. Rotterdam. From January 2021 through December 2024, Brazilian soybean pellets, 48 percent protein, c.i.f. Rotterdam. From January 1999 through December 2020, Brazilian pellets, 48 percent protein, c.i.f. Rotterdam. From 1990 through 1998, 45/46 percent, c.i.f. Rotterdam, nearest forward. Before 1990, US origin 44 percent. US dollars per metric ton. Linked to soybean oilcake (2304). Customs kilograms on that trade line are not contained protein. Not soybeans, not soybean oil, and not a bilateral unit value. Not additive with the bean or oil quotes.",
   },
 ];
 

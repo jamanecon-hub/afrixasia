@@ -3112,12 +3112,223 @@ assert.equal(soyCount.get("2304:2023"), 99);
 assert.equal(soyCount.get("2304:2024"), 82);
 assert.equal(soyCount.get("2304:2025"), 73);
 
-for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790"]) {
+const coconutPrice = queryPrices(db, {
+  codes: ["coconut-oil"],
+  from: "2026-10",
+  to: "2026-10",
+  page: 1,
+  perPage: 5,
+});
+const palmKernelPrice = queryPrices(db, {
+  codes: ["palm-kernel-oil"],
+  from: "2026-10",
+  to: "2026-10",
+  page: 1,
+  perPage: 5,
+});
+assert.equal(coconutPrice.total, 1);
+assert.equal(coconutPrice.rows[0].priceUsd, 2029);
+assert.equal(coconutPrice.rows[0].unit, "USD/mt");
+assert.equal(coconutPrice.rows[0].relatedHs, null);
+assert.equal(coconutPrice.rows[0].name, "Coconut oil");
+assert.equal(palmKernelPrice.total, 1);
+assert.equal(palmKernelPrice.rows[0].priceUsd, 2287);
+assert.equal(palmKernelPrice.rows[0].unit, "USD/mt");
+assert.equal(palmKernelPrice.rows[0].relatedHs, null);
+assert.equal(palmKernelPrice.rows[0].name, "Palm kernel oil");
+assert.notEqual(coconutPrice.rows[0].priceUsd, palmKernelPrice.rows[0].priceUsd);
+
+const kernelJanuary = queryPrices(db, {
+  codes: ["coconut-oil", "palm-kernel-oil"],
+  from: "2015-01",
+  to: "2015-01",
+  page: 1,
+  perPage: 5,
+});
+assert.equal(kernelJanuary.total, 2);
+const kernelJanuaryByCode = new Map(kernelJanuary.rows.map((row) => [row.seriesCode, row.priceUsd]));
+assert.equal(kernelJanuaryByCode.get("coconut-oil"), 1146);
+assert.equal(kernelJanuaryByCode.get("palm-kernel-oil"), 1010);
+
+for (const code of ["coconut-oil", "palm-kernel-oil"]) {
+  const series = queryPrices(db, { codes: [code], from: "2015-01", to: "2026-10", page: 1, perPage: 1 });
+  assert.equal(series.total, 142, code);
+}
+
+const indonesiaKernel = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["151329"],
+  page: 1,
+  perPage: 5,
+});
+const egyptKernel = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "IDN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["151329"],
+  page: 1,
+  perPage: 5,
+});
+const indonesiaCrudeToEgypt = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["151311"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(indonesiaKernel.total, 1);
+assert.equal(indonesiaKernel.rows[0].product, "Palm kernel or babassu oil, other");
+assert.equal(indonesiaKernel.rows[0].quantityUnit, "kg");
+assert.equal(indonesiaKernel.rows[0].valueUsd, 45987610.43);
+assert.equal(indonesiaKernel.rows[0].quantity, 38591931);
+assert.equal(indonesiaKernel.rows[0].netWeightKg, 38591931);
+assert.equal(egyptKernel.total, 1);
+assert.equal(egyptKernel.rows[0].valueUsd, 37382613.582);
+assert.equal(egyptKernel.rows[0].quantity, null);
+assert.equal(egyptKernel.rows[0].netWeightKg, null);
+assert.notEqual(egyptKernel.rows[0].valueUsd, indonesiaKernel.rows[0].valueUsd);
+assert.equal(indonesiaCrudeToEgypt.total, 0);
+
+const malaysiaCrudeKernel = queryTrade(db, {
+  reporterIso3: "MYS",
+  partnerIso3: "KEN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["151321"],
+  page: 1,
+  perPage: 5,
+});
+const kenyaCrudeKernel = queryTrade(db, {
+  reporterIso3: "KEN",
+  partnerIso3: "MYS",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["151321"],
+  page: 1,
+  perPage: 5,
+});
+const kenyaCrudeCoconut = queryTrade(db, {
+  reporterIso3: "KEN",
+  partnerIso3: "MYS",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["151311"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(malaysiaCrudeKernel.total, 1);
+assert.equal(malaysiaCrudeKernel.rows[0].product, "Palm kernel or babassu oil, crude");
+assert.equal(malaysiaCrudeKernel.rows[0].valueUsd, 18578157.388);
+assert.equal(malaysiaCrudeKernel.rows[0].quantity, 14521910);
+assert.equal(kenyaCrudeKernel.total, 1);
+assert.equal(kenyaCrudeKernel.rows[0].valueUsd, 14847333.416);
+assert.equal(kenyaCrudeKernel.rows[0].quantity, 11509100);
+assert.equal(kenyaCrudeKernel.rows[0].netWeightKg, 11509100);
+assert.notEqual(kenyaCrudeKernel.rows[0].valueUsd, malaysiaCrudeKernel.rows[0].valueUsd);
+assert.notEqual(kenyaCrudeKernel.rows[0].quantity, malaysiaCrudeKernel.rows[0].quantity);
+assert.equal(kenyaCrudeCoconut.total, 0);
+
+const indonesiaCoconut = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "TUN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["151319"],
+  page: 1,
+  perPage: 5,
+});
+const tunisiaCoconut = queryTrade(db, {
+  reporterIso3: "TUN",
+  partnerIso3: "IDN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["151319"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(indonesiaCoconut.total, 1);
+assert.equal(indonesiaCoconut.rows[0].product, "Coconut oil, other");
+assert.equal(indonesiaCoconut.rows[0].valueUsd, 8235646.47);
+assert.equal(indonesiaCoconut.rows[0].quantity, 6494900);
+assert.equal(tunisiaCoconut.total, 1);
+assert.equal(tunisiaCoconut.rows[0].valueUsd, 8366293.978);
+assert.equal(tunisiaCoconut.rows[0].quantity, null);
+assert.equal(tunisiaCoconut.rows[0].netWeightKg, null);
+assert.notEqual(tunisiaCoconut.rows[0].valueUsd, indonesiaCoconut.rows[0].valueUsd);
+
+const ivoryKernel = queryTrade(db, {
+  reporterIso3: "CIV",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["151321"],
+  page: 1,
+  perPage: 5,
+});
+const indiaKernel = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "CIV",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["151321"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(ivoryKernel.total, 1);
+assert.equal(ivoryKernel.rows[0].valueUsd, 111138.526);
+assert.equal(ivoryKernel.rows[0].quantity, 176880);
+assert.equal(indiaKernel.total, 1);
+assert.equal(indiaKernel.rows[0].valueUsd, 126932.482);
+assert.equal(indiaKernel.rows[0].quantity, 110880);
+assert.notEqual(indiaKernel.rows[0].valueUsd, ivoryKernel.rows[0].valueUsd);
+
+const ghanaKernel = queryTrade(db, {
+  reporterIso3: "GHA",
+  partnerIso3: "MYS",
+  flow: "import",
+  year: 2023,
+  hsCodes: ["151329"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(ghanaKernel.total, 1);
+assert.equal(ghanaKernel.rows[0].quantity, 705779.59);
+assert.equal(ghanaKernel.rows[0].netWeightKg, 1280380);
+assert.notEqual(ghanaKernel.rows[0].quantity, ghanaKernel.rows[0].netWeightKg);
+assert.equal(ghanaKernel.rows[0].valueUsd, 1911852.3);
+
+const oilCounts = db.prepare(`
+  SELECT hs_code AS hsCode, year, COUNT(*) AS n
+  FROM trade_flows
+  WHERE hs_code IN ('151311', '151319', '151321', '151329')
+  GROUP BY hs_code, year
+`).all();
+const oilCount = new Map(oilCounts.map((row) => [`${row.hsCode}:${row.year}`, row.n]));
+assert.equal(oilCount.get("151311:2023"), 133);
+assert.equal(oilCount.get("151311:2024"), 107);
+assert.equal(oilCount.get("151311:2025"), 108);
+assert.equal(oilCount.get("151319:2023"), 208);
+assert.equal(oilCount.get("151319:2024"), 177);
+assert.equal(oilCount.get("151319:2025"), 166);
+assert.equal(oilCount.get("151321:2023"), 42);
+assert.equal(oilCount.get("151321:2024"), 41);
+assert.equal(oilCount.get("151321:2025"), 41);
+assert.equal(oilCount.get("151329:2023"), 74);
+assert.equal(oilCount.get("151329:2024"), 62);
+assert.equal(oilCount.get("151329:2025"), 58);
+
+for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790", "151311", "151319", "151321", "151329"]) {
   const quote = queryPrices(db, { hsCode: code, from: "2015-01", to: "2026-10", page: 1, perPage: 5 });
   assert.equal(quote.total, 0, code);
 }
 
-for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190"]) {
+for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190", "1513"]) {
   const product = db.prepare("SELECT hs_code FROM products WHERE hs_code = ?").get(code);
   assert.equal(product, undefined, code);
 }
@@ -3236,4 +3447,9 @@ console.log("observatory tests passed", {
   soybeanUsdPerMt: soybeanPrice.rows[0].priceUsd,
   soybeanOilUsdPerMt: soybeanOilPrice.rows[0].priceUsd,
   soybeanMealUsdPerMt: soybeanMealPrice.rows[0].priceUsd,
+  coconutOilUsdPerMt: coconutPrice.rows[0].priceUsd,
+  palmKernelOilUsdPerMt: palmKernelPrice.rows[0].priceUsd,
+  indonesiaKernelUsd: indonesiaKernel.rows[0].valueUsd,
+  malaysiaKernelUsd: malaysiaCrudeKernel.rows[0].valueUsd,
+  indonesiaCoconutUsd: indonesiaCoconut.rows[0].valueUsd,
 });

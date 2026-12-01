@@ -125,7 +125,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "heading",
-    note: "Crude and refined palm oil. Not palm kernel oil.",
+    note: "Crude and refined palm oil under heading 1511. Not crude or other palm kernel or babassu oil (151321 or 151329), and not crude or other coconut oil (151311 or 151319).",
   },
   {
     hsCode: "120740",
@@ -607,6 +607,38 @@ export const PRODUCTS = [
     level: "heading",
     note: "Oilcake and other solid residues from extracting soybean oil, whether or not ground or in pellets. Not soybeans (1201) and not soybean oil (150710 or 150790). Customs weight is not contained protein. The Pink Sheet quote is one published meal grade, not a bilateral unit value. Do not add this line to the beans or the oil. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "151311",
+    name: "Coconut oil, crude",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Crude coconut (copra) oil. Not other coconut oil (151319), not palm kernel or babassu oil (151321 or 151329), and not palm oil (1511). Not soybean oil and not groundnut oil (1508). The Pink Sheet coconut-oil quote is CFR Europe from January 2025 and is not labeled crude, so it is not this line's price. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "151319",
+    name: "Coconut oil, other",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Coconut (copra) oil and its fractions other than crude. Not crude coconut oil (151311), not palm kernel or babassu oil (151321 or 151329), and not palm oil (1511). The Pink Sheet coconut-oil quote is not this line's price. Do not add this line to 151311. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "151321",
+    name: "Palm kernel or babassu oil, crude",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Crude palm kernel or babassu oil. One customs line covers both oils, so it is not pure palm kernel and not pure babassu. Not other palm kernel or babassu oil (151329), not coconut oil (151311 or 151319), and not palm oil (1511). The Pink Sheet palm-kernel quote is a Malaysia or Indonesia benchmark and excludes babassu. From November 2024 it is not labeled crude, so it is not this line's price. Do not add this line to 151329 or to palm oil. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "151329",
+    name: "Palm kernel or babassu oil, other",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Palm kernel or babassu oil and its fractions other than crude. One customs line covers both oils. Not crude palm kernel or babassu oil (151321), not coconut oil, and not palm oil (1511). The Pink Sheet palm-kernel quote is not this line's price. Do not add this line to 151321. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -680,7 +712,7 @@ export const PRICE_SERIES = [
     header: "Palm oil",
     relatedHs: "1511",
     category: "Food & agriculture",
-    note: "World Bank palm oil series. The specification changes over time; from January 2026 it is RBD, average export price FOB. Not palm kernel oil and not a bilateral unit value.",
+    note: "World Bank palm oil series. The specification changes over time; from January 2026 it is RBD, average export price FOB. Not palm kernel oil, not coconut oil, and not a bilateral unit value.",
   },
   {
     code: "rice-thai-5",
@@ -1078,6 +1110,24 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "One published meal grade. From January 2025, US soymeal, 48 percent protein, average weekly price, f.o.b. Rotterdam. From January 2021 through December 2024, Brazilian soybean pellets, 48 percent protein, c.i.f. Rotterdam. From January 1999 through December 2020, Brazilian pellets, 48 percent protein, c.i.f. Rotterdam. From 1990 through 1998, 45/46 percent, c.i.f. Rotterdam, nearest forward. Before 1990, US origin 44 percent. US dollars per metric ton. Linked to soybean oilcake (2304). Customs kilograms on that trade line are not contained protein. Not soybeans, not soybean oil, and not a bilateral unit value. Not additive with the bean or oil quotes.",
   },
+  {
+    code: "coconut-oil",
+    name: "Coconut oil",
+    unit: "USD/mt",
+    header: "Coconut oil",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "From January 2025, CFR Europe. November 2024 is Philippines/Indonesia, bulk, c.i.f. Rotterdam. January 2021 through October 2024 is crude, c.i.f. Rotterdam. January 1999 through December 2020 is crude, c.i.f. Northwest Europe. Before 1999 it was bulk, c.i.f. Rotterdam. US dollars per metric ton. The current window is not labeled crude, so the series is not linked to crude coconut oil (151311) or to other coconut oil (151319). Not palm kernel oil, not palm oil (1511), and not a bilateral unit value. Not additive with the palm-kernel quote.",
+  },
+  {
+    code: "palm-kernel-oil",
+    name: "Palm kernel oil",
+    unit: "USD/mt",
+    header: "Palm kernel oil",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "Malaysia, c.i.f. Rotterdam from November 2024. Malaysia/Indonesia crude, c.i.f. Rotterdam from January 2021 through October 2024. August 2001 through December 2020 is crude, c.i.f. Northwest Europe. Before that, Malaysian, nearest forward. US dollars per metric ton. The current window is not labeled crude, and the quote excludes babassu, so it is not linked to crude palm kernel or babassu oil (151321) or to the other fraction (151329). Not coconut oil, not palm oil (1511), and not a bilateral unit value. Not additive with the coconut-oil quote.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1309,6 +1359,7 @@ export function observatoryStatus(db) {
       "Unsorted diamonds, industrial unworked diamonds, non-industrial unworked diamonds, and non-industrial worked diamonds are separate lines. Do not add them to each other or to gold. Quantity is carats and is not the net weight in kilograms. The Pink Sheet has no diamond series.",
       "Natural graphite, titanium ores, zirconium ores, and the residual niobium, tantalum, and vanadium ore line are separate lines. Do not add them. Customs weight is not contained carbon or contained metal. The residual line is not pure tantalum. The Pink Sheet has no series for these lines.",
       "Unstemmed tobacco and stemmed or stripped tobacco are separate lines. Do not add them. Tobacco refuse, cigars, cigarettes, and other manufactured tobacco are not stored. The tobacco quote is a US import unit value in dollars per metric ton. It is not the bilateral unit value of either line.",
+      "Crude coconut oil, other coconut oil, crude palm kernel or babassu oil, and other palm kernel or babassu oil are separate lines. Do not add them to each other or to palm oil. A palm-kernel customs line includes babassu. The coconut-oil and palm-kernel quotes are dollars per metric ton and are not added together. From January 2025 the coconut quote is not labeled crude, and from November 2024 the palm-kernel quote is not labeled crude. Neither quote is linked to a customs line.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

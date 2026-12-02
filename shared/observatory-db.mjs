@@ -221,7 +221,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "heading",
-    note: "Groundnuts, not roasted or otherwise cooked, whether or not shelled. Groundnut oil is not included. Do not add this heading to sesame (120740).",
+    note: "Groundnuts, not roasted or otherwise cooked, whether or not shelled. Not crude groundnut oil (150810), not other groundnut oil (150890), and not groundnut oilcake (2305). Do not add this heading to sesame (120740) or to those crush lines.",
   },
   {
     hsCode: "1701",
@@ -589,7 +589,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "subheading",
-    note: "Crude soybean oil, whether or not degummed. Not other soybean oil (150790), not soybeans (1201), and not soybean oilcake (2304). Not groundnut oil (1508) and not palm oil (1511). The Pink Sheet quote is crude degummed soybean oil, not a bilateral unit value and not a price for 150790. Do not add this line to 150790. An export statement is not the partner's import statement.",
+    note: "Crude soybean oil, whether or not degummed. Not other soybean oil (150790), not soybeans (1201), and not soybean oilcake (2304). Not crude groundnut oil (150810), not other groundnut oil (150890), and not palm oil (1511). The Pink Sheet quote is crude degummed soybean oil, not a bilateral unit value and not a price for 150790. Do not add this line to 150790. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "150790",
@@ -613,7 +613,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "subheading",
-    note: "Crude coconut (copra) oil. Not other coconut oil (151319), not palm kernel or babassu oil (151321 or 151329), and not palm oil (1511). Not soybean oil and not groundnut oil (1508). The Pink Sheet coconut-oil quote is CFR Europe from January 2025 and is not labeled crude, so it is not this line's price. An export statement is not the partner's import statement.",
+    note: "Crude coconut (copra) oil. Not other coconut oil (151319), not palm kernel or babassu oil (151321 or 151329), and not palm oil (1511). Not soybean oil and not groundnut oil (150810 or 150890). The Pink Sheet coconut-oil quote is CFR Europe from January 2025 and is not labeled crude, so it is not this line's price. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "151319",
@@ -638,6 +638,30 @@ export const PRODUCTS = [
     parentHs: null,
     level: "subheading",
     note: "Palm kernel or babassu oil and its fractions other than crude. One customs line covers both oils. Not crude palm kernel or babassu oil (151321), not coconut oil, and not palm oil (1511). The Pink Sheet palm-kernel quote is not this line's price. Do not add this line to 151321. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150810",
+    name: "Groundnut oil, crude",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Crude groundnut oil and its fractions. Not other groundnut oil (150890), not groundnut oilcake (2305), and not groundnuts (1202). Not soybean oil (150710 or 150790) and not palm oil (1511). The heading 1508 is not stored. The Pink Sheet groundnut-oil quote is US crude only through November 2020, so later months are not this line's price, and the series is not linked here. Do not add this line to 150890. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150890",
+    name: "Groundnut oil, other",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Groundnut oil and its fractions other than crude. Not crude groundnut oil (150810), not groundnut oilcake (2305), and not groundnuts (1202). The Pink Sheet quote is refined from December 2020 and crude before that, so it is not linked to this line. Do not add this line to 150810. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "2305",
+    name: "Groundnut oilcake",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "heading",
+    note: "Oilcake and other solid residues from extracting groundnut oil, whether or not ground or in pellets. Not groundnuts (1202), not crude groundnut oil (150810), and not other groundnut oil (150890). Not soybean oilcake (2304). Customs weight is not contained protein. The Pink Sheet has no groundnut-oilcake series. Do not add this line to the nuts or the oil. An export statement is not the partner's import statement.",
   },
 ];
 
@@ -847,7 +871,7 @@ export const PRICE_SERIES = [
     header: "Groundnuts",
     relatedHs: "1202",
     category: "Food & agriculture",
-    note: "US 40/50 Runners, CFR Northwest Europe from January 1999. Not groundnut oil and not the unit value of HS 1202.",
+    note: "US 40/50 Runners, CFR Northwest Europe from January 1999. Not the groundnut-oil quote and not the unit value of HS 1202. Not additive with the oil quote.",
   },
   {
     code: "sugar-world",
@@ -1128,6 +1152,15 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "Malaysia, c.i.f. Rotterdam from November 2024. Malaysia/Indonesia crude, c.i.f. Rotterdam from January 2021 through October 2024. August 2001 through December 2020 is crude, c.i.f. Northwest Europe. Before that, Malaysian, nearest forward. US dollars per metric ton. The current window is not labeled crude, and the quote excludes babassu, so it is not linked to crude palm kernel or babassu oil (151321) or to the other fraction (151329). Not coconut oil, not palm oil (1511), and not a bilateral unit value. Not additive with the coconut-oil quote.",
   },
+  {
+    code: "groundnut-oil",
+    name: "Groundnut oil",
+    unit: "USD/mt",
+    header: "Groundnut oil **",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The Pink Sheet marks the column with a footnote: a replacement series from January 2023, and a correction for February 2023. From January 2025 the quote is Indian groundnut oil, refined, ex-works. November and December 2024 are FOR Indian ports. January 2023 through October 2024 is refined, FOR ports of India. December 2020 through December 2022 is Dutch refined groundnut oil, any origin, ex-tank Rotterdam. January 1999 through November 2020 is US crude, f.o.b. South-East. Before 1999 it was any origin, c.i.f. Rotterdam. US dollars per metric ton. The stored window includes the crude months and the refined months, so the series is not linked to crude groundnut oil (150810) or to other groundnut oil (150890). Not the groundnuts quote, not soybean oil, and not a bilateral unit value.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1360,6 +1393,7 @@ export function observatoryStatus(db) {
       "Natural graphite, titanium ores, zirconium ores, and the residual niobium, tantalum, and vanadium ore line are separate lines. Do not add them. Customs weight is not contained carbon or contained metal. The residual line is not pure tantalum. The Pink Sheet has no series for these lines.",
       "Unstemmed tobacco and stemmed or stripped tobacco are separate lines. Do not add them. Tobacco refuse, cigars, cigarettes, and other manufactured tobacco are not stored. The tobacco quote is a US import unit value in dollars per metric ton. It is not the bilateral unit value of either line.",
       "Crude coconut oil, other coconut oil, crude palm kernel or babassu oil, and other palm kernel or babassu oil are separate lines. Do not add them to each other or to palm oil. A palm-kernel customs line includes babassu. The coconut-oil and palm-kernel quotes are dollars per metric ton and are not added together. From January 2025 the coconut quote is not labeled crude, and from November 2024 the palm-kernel quote is not labeled crude. Neither quote is linked to a customs line.",
+      "Crude groundnut oil, other groundnut oil, and groundnut oilcake are separate lines. Do not add them to each other or to groundnuts. The heading 1508 is not stored. Customs weight of oilcake is not contained protein. The groundnut-oil quote is dollars per metric ton and is not added to the groundnuts quote. Through November 2020 it is US crude, and from December 2020 it is refined, so it is not linked to either customs line. The Pink Sheet has no groundnut-oilcake series.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

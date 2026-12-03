@@ -663,6 +663,38 @@ export const PRODUCTS = [
     level: "heading",
     note: "Oilcake and other solid residues from extracting groundnut oil, whether or not ground or in pellets. Not groundnuts (1202), not crude groundnut oil (150810), and not other groundnut oil (150890). Not soybean oilcake (2304). Customs weight is not contained protein. The Pink Sheet has no groundnut-oilcake series. Do not add this line to the nuts or the oil. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "020130",
+    name: "Bovine meat, boneless, fresh or chilled",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Fresh or chilled boneless meat of bovine animals, including buffalo. Not frozen boneless bovine meat (020230), not fresh bone-in bovine meat (020120), and not bovine offal (0206). Not chicken (020712 or 020714). The heading 0201 is not stored. The Pink Sheet beef quote is a United States import price for chemical-lean manufacturing beef, and the specification changes, so it is not linked to this line. Do not add this line to 020230. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020230",
+    name: "Bovine meat, boneless, frozen",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Frozen boneless meat of bovine animals, including buffalo. Not fresh or chilled boneless bovine meat (020130), not frozen bone-in bovine meat (020220), and not bovine offal (0206). Not chicken. The heading 0202 is not stored. The Pink Sheet beef quote is not this line's price. Do not add this line to 020130. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020712",
+    name: "Chickens, whole, frozen",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Frozen meat of fowls of the species Gallus domesticus, not cut in pieces. The customs line can include edible offal presented with the uncut bird. Not frozen chicken cuts and offal (020714), not fresh whole chickens (020711), and not turkey, duck, or goose. Not bovine meat. The heading 0207 is not stored. The Pink Sheet chicken quote is a US whole-bird price through August 2021 and a Brazil frozen-chicken wholesale price from September 2021, so it is not linked to this line. Do not add this line to 020714. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020714",
+    name: "Chicken cuts and offal, frozen",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Frozen cuts and edible offal of fowls of the species Gallus domesticus. One customs line covers both cuts and offal. Not whole frozen chickens (020712) and not fresh chicken cuts (020713). Not turkey, duck, or goose, and not bovine meat. The Pink Sheet chicken quote is not this line's price. Do not add this line to 020712. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1161,6 +1193,24 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "The Pink Sheet marks the column with a footnote: a replacement series from January 2023, and a correction for February 2023. From January 2025 the quote is Indian groundnut oil, refined, ex-works. November and December 2024 are FOR Indian ports. January 2023 through October 2024 is refined, FOR ports of India. December 2020 through December 2022 is Dutch refined groundnut oil, any origin, ex-tank Rotterdam. January 1999 through November 2020 is US crude, f.o.b. South-East. Before 1999 it was any origin, c.i.f. Rotterdam. US dollars per metric ton. The stored window includes the crude months and the refined months, so the series is not linked to crude groundnut oil (150810) or to other groundnut oil (150890). Not the groundnuts quote, not soybean oil, and not a bilateral unit value.",
   },
+  {
+    code: "beef",
+    name: "Beef",
+    unit: "USD/kg",
+    header: "Beef **",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The Pink Sheet marks the column with a footnote: a replacement series from January 2024. From January 2024 the quote is New Zealand, 90 percent chemical lean, c.i.f. United States imported. September 2021 through December 2023 is Australian cow forequarters, 85 percent chemical lean, c.i.f. United States imported. From 1995 through August 2021 it is Australia and New Zealand mixed trimmings, 85 percent, East Coast, 7-45 day deferred delivery, f.o.b. port of entry. US dollars per kilogram. The stored window includes those specifications, so the series is not linked to fresh or chilled boneless bovine meat (020130) or to frozen boneless bovine meat (020230). Not the chicken quote, and not a bilateral unit value.",
+  },
+  {
+    code: "chicken",
+    name: "Chicken",
+    unit: "USD/kg",
+    header: "Chicken **",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The Pink Sheet marks the column with a footnote: the series changed from the United States to Brazil from September 2021. From September 2021 the quote is the São Paulo State consolidated average wholesale price of frozen chicken. From 2013 through August 2021 it is the Urner Barry North East weighted average for whole broiler or fryer birds, 2.5 to 3.5 pounds, USDA grade A. US dollars per kilogram. The stored window includes the whole-bird months and the later Brazil months, which are not labeled as whole birds, so the series is not linked to whole frozen chickens (020712) or to frozen chicken cuts and offal (020714). Not the beef quote, and not a bilateral unit value.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1394,6 +1444,7 @@ export function observatoryStatus(db) {
       "Unstemmed tobacco and stemmed or stripped tobacco are separate lines. Do not add them. Tobacco refuse, cigars, cigarettes, and other manufactured tobacco are not stored. The tobacco quote is a US import unit value in dollars per metric ton. It is not the bilateral unit value of either line.",
       "Crude coconut oil, other coconut oil, crude palm kernel or babassu oil, and other palm kernel or babassu oil are separate lines. Do not add them to each other or to palm oil. A palm-kernel customs line includes babassu. The coconut-oil and palm-kernel quotes are dollars per metric ton and are not added together. From January 2025 the coconut quote is not labeled crude, and from November 2024 the palm-kernel quote is not labeled crude. Neither quote is linked to a customs line.",
       "Crude groundnut oil, other groundnut oil, and groundnut oilcake are separate lines. Do not add them to each other or to groundnuts. The heading 1508 is not stored. Customs weight of oilcake is not contained protein. The groundnut-oil quote is dollars per metric ton and is not added to the groundnuts quote. Through November 2020 it is US crude, and from December 2020 it is refined, so it is not linked to either customs line. The Pink Sheet has no groundnut-oilcake series.",
+      "Fresh or chilled boneless bovine meat, frozen boneless bovine meat, whole frozen chickens, and frozen chicken cuts and offal are separate lines. Do not add them. Bovine lines include buffalo. The chicken-cuts line includes edible offal. The headings 0201, 0202, and 0207 are not stored. The beef quote is dollars per kilogram of chemical-lean manufacturing beef imported into the United States, and the specification changes, so it is not linked to either bovine line. The chicken quote is a US whole-bird price through August 2021 and a Brazil frozen-chicken wholesale price from September 2021, so it is not linked to either chicken line. Do not add the beef quote to the chicken quote.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

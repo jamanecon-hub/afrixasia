@@ -695,6 +695,38 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Frozen cuts and edible offal of fowls of the species Gallus domesticus. One customs line covers both cuts and offal. Not whole frozen chickens (020712) and not fresh chicken cuts (020713). Not turkey, duck, or goose, and not bovine meat. The Pink Sheet chicken quote is not this line's price. Do not add this line to 020712. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "020410",
+    name: "Lamb carcasses, fresh or chilled",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Carcasses and half-carcasses of lamb, fresh or chilled. Lamb here is a young sheep. Not fresh or chilled carcasses of other sheep (020421), not frozen lamb carcasses (020430), and not bone-in cuts (020422 or 020442). Not goat meat (020450), not bovine meat, and not chicken. The heading 0204 is not stored. The Pink Sheet lamb quote changes specification, so it is not linked to this line. Do not add this line to 020421 or to 020450. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020421",
+    name: "Sheep carcasses, fresh or chilled",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Carcasses and half-carcasses of sheep, fresh or chilled, other than lamb. Not fresh or chilled lamb carcasses (020410), not frozen sheep carcasses (020441), and not cuts. Not goat meat (020450). The heading 0204 is not stored. The Pink Sheet lamb quote is not this line's price. Do not add this line to 020410. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020442",
+    name: "Sheep cuts, bone-in, frozen",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Frozen bone-in cuts of sheep, other than frozen carcasses and half-carcasses. The customs line covers lamb cuts as well as cuts of other sheep. Not frozen boneless sheep meat (020443), not fresh or chilled bone-in cuts (020422), and not carcasses (020410, 020421, 020430, or 020441). Not goat meat (020450). The Pink Sheet lamb quote is New Zealand frozen cuts only from January 2020, and a United States leg cut before that, so it is not linked to this line. Do not add this line to 020410 or 020421. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "020450",
+    name: "Goat meat",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Meat of goats, fresh, chilled, or frozen. One customs line covers all three. Not meat of sheep or lamb (020410, 020421, or 020442) and not live goats (010420). The heading 0204 is not stored. The Pink Sheet has no goat-meat series. The lamb quote is not this line's price. Do not add this line to a sheep line. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1211,6 +1243,15 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "The Pink Sheet marks the column with a footnote: the series changed from the United States to Brazil from September 2021. From September 2021 the quote is the São Paulo State consolidated average wholesale price of frozen chicken. From 2013 through August 2021 it is the Urner Barry North East weighted average for whole broiler or fryer birds, 2.5 to 3.5 pounds, USDA grade A. US dollars per kilogram. The stored window includes the whole-bird months and the later Brazil months, which are not labeled as whole birds, so the series is not linked to whole frozen chickens (020712) or to frozen chicken cuts and offal (020714). Not the beef quote, and not a bilateral unit value.",
   },
+  {
+    code: "lamb",
+    name: "Lamb",
+    unit: "USD/kg",
+    header: "Lamb **",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The Pink Sheet marks the column with a footnote: a replacement series from January 2020. From January 2020 the quote is New Zealand flaps, in-market frozen lamb cuts, c.i.f. China imported. August 2010 through December 2019 is United States boxed lamb cuts, leg, double, trotter-on, less than truckload pricing. Before August 2010 it is New Zealand frozen whole carcasses Prime Medium wholesale, Smithfield, London, from January 2006, and Prime Light before that. US dollars per kilogram. The stored window includes the United States leg months and the New Zealand frozen-cut months, so the series is not linked to fresh or chilled lamb carcasses (020410), fresh or chilled sheep carcasses (020421), or frozen bone-in sheep cuts (020442). Not goat meat (020450), not the beef quote, not the chicken quote, and not a bilateral unit value.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1445,6 +1486,7 @@ export function observatoryStatus(db) {
       "Crude coconut oil, other coconut oil, crude palm kernel or babassu oil, and other palm kernel or babassu oil are separate lines. Do not add them to each other or to palm oil. A palm-kernel customs line includes babassu. The coconut-oil and palm-kernel quotes are dollars per metric ton and are not added together. From January 2025 the coconut quote is not labeled crude, and from November 2024 the palm-kernel quote is not labeled crude. Neither quote is linked to a customs line.",
       "Crude groundnut oil, other groundnut oil, and groundnut oilcake are separate lines. Do not add them to each other or to groundnuts. The heading 1508 is not stored. Customs weight of oilcake is not contained protein. The groundnut-oil quote is dollars per metric ton and is not added to the groundnuts quote. Through November 2020 it is US crude, and from December 2020 it is refined, so it is not linked to either customs line. The Pink Sheet has no groundnut-oilcake series.",
       "Fresh or chilled boneless bovine meat, frozen boneless bovine meat, whole frozen chickens, and frozen chicken cuts and offal are separate lines. Do not add them. Bovine lines include buffalo. The chicken-cuts line includes edible offal. The headings 0201, 0202, and 0207 are not stored. The beef quote is dollars per kilogram of chemical-lean manufacturing beef imported into the United States, and the specification changes, so it is not linked to either bovine line. The chicken quote is a US whole-bird price through August 2021 and a Brazil frozen-chicken wholesale price from September 2021, so it is not linked to either chicken line. Do not add the beef quote to the chicken quote.",
+      "Fresh or chilled lamb carcasses, fresh or chilled sheep carcasses, frozen bone-in sheep cuts, and goat meat are separate lines. Do not add them. The frozen bone-in line includes lamb cuts as well as cuts of other sheep. Goat meat includes fresh, chilled, and frozen meat. The heading 0204 is not stored. Live sheep and live goats are not stored. The lamb quote is dollars per kilogram. Through December 2019 it is a United States boxed leg cut. From January 2020 it is New Zealand frozen lamb cuts, c.i.f. China. The stored window includes both, so the quote is not linked to any of these customs lines. The Pink Sheet has no goat-meat series. Do not add the lamb quote to the beef quote or the chicken quote.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

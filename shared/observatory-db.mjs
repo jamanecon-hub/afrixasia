@@ -21,7 +21,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "chapter",
-    note: "HS chapter covering fishery products in the observatory. A chapter total is not a species-level supply figure.",
+    note: "HS chapter covering fish, crustaceans, molluscs, and other aquatic invertebrates. Not fish meal (230120) and not fish oil (150410 or 150420). A chapter total is not a species-level supply figure. Do not add this chapter to those lines.",
   },
   {
     hsCode: "070200",
@@ -727,6 +727,30 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Meat of goats, fresh, chilled, or frozen. One customs line covers all three. Not meat of sheep or lamb (020410, 020421, or 020442) and not live goats (010420). The heading 0204 is not stored. The Pink Sheet has no goat-meat series. The lamb quote is not this line's price. Do not add this line to a sheep line. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "230120",
+    name: "Fish, crustacean, or mollusc meal",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Flours, meals, and pellets of fish, crustaceans, molluscs, or other aquatic invertebrates, unfit for human consumption. One customs line covers all of those, so it is not pure fish meal. Not meat meal (230110) and not fishery products fit for human consumption in chapter 03. Not fish-liver oils (150410) and not other fish oil (150420). The heading 2301 is not stored. Customs weight is not contained protein. The Pink Sheet fish-meal quote is a European 64 percent protein grade and the specification changes, so it is not linked to this line. Do not add this line to chapter 03 or to a fish-oil line. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150420",
+    name: "Fish oil, other than liver oil",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Fats and oils and their fractions, of fish, other than liver oils. Not fish-liver oils (150410) and not fats and oils of marine mammals (150430). Not fish meal (230120) and not chapter 03. The heading 1504 is not stored. The Pink Sheet has no fish-oil series. The fish-meal quote is not this line's price. Do not add this line to 150410 or to 230120. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "150410",
+    name: "Fish-liver oils",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Fish-liver oils and their fractions. Not other fish oil (150420) and not fats and oils of marine mammals (150430). Not fish meal (230120) and not chapter 03. The heading 1504 is not stored. The Pink Sheet has no fish-liver-oil series. The fish-meal quote is not this line's price. Do not add this line to 150420. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1252,6 +1276,15 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "The Pink Sheet marks the column with a footnote: a replacement series from January 2020. From January 2020 the quote is New Zealand flaps, in-market frozen lamb cuts, c.i.f. China imported. August 2010 through December 2019 is United States boxed lamb cuts, leg, double, trotter-on, less than truckload pricing. Before August 2010 it is New Zealand frozen whole carcasses Prime Medium wholesale, Smithfield, London, from January 2006, and Prime Light before that. US dollars per kilogram. The stored window includes the United States leg months and the New Zealand frozen-cut months, so the series is not linked to fresh or chilled lamb carcasses (020410), fresh or chilled sheep carcasses (020421), or frozen bone-in sheep cuts (020442). Not goat meat (020450), not the beef quote, not the chicken quote, and not a bilateral unit value.",
   },
+  {
+    code: "fish-meal",
+    name: "Fish meal",
+    unit: "USD/mt",
+    header: "Fish meal",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The description sheet records a replacement series from July 2026. From July 2026 the quote is herring fish meal, 64 percent protein, f.o.b. North Germany. January 2021 through June 2026 is German fish meal, Danish, 64 percent protein, f.o.b. Bremen. January 1999 through December 2020 is German fish meal, 64 percent protein, ex-works Hamburg. US dollars per metric ton. The stored window includes the Hamburg, Bremen, and North Germany months. HS 230120 also includes meal of crustaceans, molluscs, and other aquatic invertebrates, and its weight is not contained protein, so the series is not linked to that line. Not fish oil (150410 or 150420), not chapter 03, not the soybean-meal quote, and not a bilateral unit value.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1487,6 +1520,7 @@ export function observatoryStatus(db) {
       "Crude groundnut oil, other groundnut oil, and groundnut oilcake are separate lines. Do not add them to each other or to groundnuts. The heading 1508 is not stored. Customs weight of oilcake is not contained protein. The groundnut-oil quote is dollars per metric ton and is not added to the groundnuts quote. Through November 2020 it is US crude, and from December 2020 it is refined, so it is not linked to either customs line. The Pink Sheet has no groundnut-oilcake series.",
       "Fresh or chilled boneless bovine meat, frozen boneless bovine meat, whole frozen chickens, and frozen chicken cuts and offal are separate lines. Do not add them. Bovine lines include buffalo. The chicken-cuts line includes edible offal. The headings 0201, 0202, and 0207 are not stored. The beef quote is dollars per kilogram of chemical-lean manufacturing beef imported into the United States, and the specification changes, so it is not linked to either bovine line. The chicken quote is a US whole-bird price through August 2021 and a Brazil frozen-chicken wholesale price from September 2021, so it is not linked to either chicken line. Do not add the beef quote to the chicken quote.",
       "Fresh or chilled lamb carcasses, fresh or chilled sheep carcasses, frozen bone-in sheep cuts, and goat meat are separate lines. Do not add them. The frozen bone-in line includes lamb cuts as well as cuts of other sheep. Goat meat includes fresh, chilled, and frozen meat. The heading 0204 is not stored. Live sheep and live goats are not stored. The lamb quote is dollars per kilogram. Through December 2019 it is a United States boxed leg cut. From January 2020 it is New Zealand frozen lamb cuts, c.i.f. China. The stored window includes both, so the quote is not linked to any of these customs lines. The Pink Sheet has no goat-meat series. Do not add the lamb quote to the beef quote or the chicken quote.",
+      "Fish meal, fish oil other than liver oil, and fish-liver oils are separate lines. Do not add them to each other or to chapter 03. Fish meal includes meal of crustaceans, molluscs, and other aquatic invertebrates. Customs weight is not contained protein. The headings 2301 and 1504 are not stored. Meat meal and marine-mammal oil are not stored. The fish-meal quote is dollars per metric ton. Through December 2020 it is German fish meal, 64 percent protein, ex-works Hamburg. January 2021 through June 2026 is Danish fish meal, 64 percent protein, f.o.b. Bremen. From July 2026 it is herring fish meal, 64 percent protein, f.o.b. North Germany. The stored window includes those specifications, so the quote is not linked to the fish-meal customs line. The Pink Sheet has no fish-oil series. Do not add the fish-meal quote to the soybean-meal quote.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

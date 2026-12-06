@@ -21,7 +21,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "chapter",
-    note: "HS chapter covering fish, crustaceans, molluscs, and other aquatic invertebrates. Not fish meal (230120) and not fish oil (150410 or 150420). A chapter total is not a species-level supply figure. Do not add this chapter to those lines.",
+    note: "HS chapter covering fish, crustaceans, molluscs, and other aquatic invertebrates. Includes frozen shrimps and prawns under 030616 and 030617. Not prepared shrimp (160521 or 160529), not fish meal (230120), and not fish oil (150410 or 150420). A chapter total is not a species-level supply figure. Do not add this chapter to those lines.",
   },
   {
     hsCode: "070200",
@@ -751,6 +751,38 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Fish-liver oils and their fractions. Not other fish oil (150420) and not fats and oils of marine mammals (150430). Not fish meal (230120) and not chapter 03. The heading 1504 is not stored. The Pink Sheet has no fish-liver-oil series. The fish-meal quote is not this line's price. Do not add this line to 150420. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "030616",
+    name: "Cold-water shrimps and prawns, frozen",
+    category: "Food & agriculture",
+    parentHs: "03",
+    level: "subheading",
+    note: "Frozen cold-water shrimps and prawns (Pandalus spp. and Crangon crangon). Not other frozen shrimps and prawns (030617), not live or fresh cold-water shrimps (030635), and not prepared shrimp (160521 or 160529). Already inside chapter 03 when both rows exist. The heading 0306 is not stored. The Pink Sheet column is labeled Shrimps, Mexican, and the description is US brown shrimp in frozen blocks, so the quote is not this cold-water line. Do not add this line to 030617 or to the chapter. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "030617",
+    name: "Shrimps and prawns, frozen, other",
+    category: "Food & agriculture",
+    parentHs: "03",
+    level: "subheading",
+    note: "Frozen shrimps and prawns other than cold-water shrimps and prawns. Not frozen cold-water shrimps (030616), not live, fresh, or chilled shrimps (030636), and not prepared shrimp (160521 or 160529). Already inside chapter 03 when both rows exist. The heading 0306 is not stored. The Pink Sheet column is labeled Shrimps, Mexican. The description is US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004. That is one form inside this line, and the column name does not match the description, so the quote is not linked here. Do not add this line to 030616 or to the chapter. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "160521",
+    name: "Shrimps and prawns, prepared, not airtight",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Shrimps and prawns, prepared or preserved, not in airtight containers. Not the airtight line (160529) and not frozen shrimp (030616 or 030617). Not inside chapter 03. The heading 1605 is not stored. The Pink Sheet shrimp quote is frozen blocks, not a prepared product, so it is not this line's price. Do not add this line to 030617. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "160529",
+    name: "Shrimps and prawns, prepared, airtight",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Shrimps and prawns, prepared or preserved, in airtight containers. Not the other prepared line (160521) and not frozen shrimp (030616 or 030617). Not inside chapter 03. The heading 1605 is not stored. The Pink Sheet quote is not this line's price. Do not add this line to 160521. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1283,7 +1315,16 @@ export const PRICE_SERIES = [
     header: "Fish meal",
     relatedHs: null,
     category: "Food & agriculture",
-    note: "The description sheet records a replacement series from July 2026. From July 2026 the quote is herring fish meal, 64 percent protein, f.o.b. North Germany. January 2021 through June 2026 is German fish meal, Danish, 64 percent protein, f.o.b. Bremen. January 1999 through December 2020 is German fish meal, 64 percent protein, ex-works Hamburg. US dollars per metric ton. The stored window includes the Hamburg, Bremen, and North Germany months. HS 230120 also includes meal of crustaceans, molluscs, and other aquatic invertebrates, and its weight is not contained protein, so the series is not linked to that line. Not fish oil (150410 or 150420), not chapter 03, not the soybean-meal quote, and not a bilateral unit value.",
+    note: "The description sheet records a replacement series from July 2026. From July 2026 the quote is herring fish meal, 64 percent protein, f.o.b. North Germany. January 2021 through June 2026 is German fish meal, Danish, 64 percent protein, f.o.b. Bremen. January 1999 through December 2020 is German fish meal, 64 percent protein, ex-works Hamburg. US dollars per metric ton. The stored window includes the Hamburg, Bremen, and North Germany months. HS 230120 also includes meal of crustaceans, molluscs, and other aquatic invertebrates, and its weight is not contained protein, so the series is not linked to that line. Not fish oil (150410 or 150420), not chapter 03, not the shrimp quote, not the soybean-meal quote, and not a bilateral unit value.",
+  },
+  {
+    code: "shrimp",
+    name: "Shrimp",
+    unit: "USD/kg",
+    header: "Shrimps, Mexican",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "The monthly column is labeled Shrimps, Mexican. The description sheet says US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004, and New York before that. US dollars per kilogram. The stored window, January 2015 through October 2023, is the US brown specification. November 2023 through November 2026 were not published as numbers. The column name and the description do not name the same origin, and the quote is one count and form, so it is not linked to other frozen shrimps and prawns (030617), frozen cold-water shrimps (030616), or either prepared line (160521 or 160529). Not chapter 03, not the fish-meal quote, and not a bilateral unit value.",
   },
 ];
 
@@ -1521,6 +1562,7 @@ export function observatoryStatus(db) {
       "Fresh or chilled boneless bovine meat, frozen boneless bovine meat, whole frozen chickens, and frozen chicken cuts and offal are separate lines. Do not add them. Bovine lines include buffalo. The chicken-cuts line includes edible offal. The headings 0201, 0202, and 0207 are not stored. The beef quote is dollars per kilogram of chemical-lean manufacturing beef imported into the United States, and the specification changes, so it is not linked to either bovine line. The chicken quote is a US whole-bird price through August 2021 and a Brazil frozen-chicken wholesale price from September 2021, so it is not linked to either chicken line. Do not add the beef quote to the chicken quote.",
       "Fresh or chilled lamb carcasses, fresh or chilled sheep carcasses, frozen bone-in sheep cuts, and goat meat are separate lines. Do not add them. The frozen bone-in line includes lamb cuts as well as cuts of other sheep. Goat meat includes fresh, chilled, and frozen meat. The heading 0204 is not stored. Live sheep and live goats are not stored. The lamb quote is dollars per kilogram. Through December 2019 it is a United States boxed leg cut. From January 2020 it is New Zealand frozen lamb cuts, c.i.f. China. The stored window includes both, so the quote is not linked to any of these customs lines. The Pink Sheet has no goat-meat series. Do not add the lamb quote to the beef quote or the chicken quote.",
       "Fish meal, fish oil other than liver oil, and fish-liver oils are separate lines. Do not add them to each other or to chapter 03. Fish meal includes meal of crustaceans, molluscs, and other aquatic invertebrates. Customs weight is not contained protein. The headings 2301 and 1504 are not stored. Meat meal and marine-mammal oil are not stored. The fish-meal quote is dollars per metric ton. Through December 2020 it is German fish meal, 64 percent protein, ex-works Hamburg. January 2021 through June 2026 is Danish fish meal, 64 percent protein, f.o.b. Bremen. From July 2026 it is herring fish meal, 64 percent protein, f.o.b. North Germany. The stored window includes those specifications, so the quote is not linked to the fish-meal customs line. The Pink Sheet has no fish-oil series. Do not add the fish-meal quote to the soybean-meal quote.",
+      "Frozen cold-water shrimps and prawns, other frozen shrimps and prawns, prepared shrimp not in airtight containers, and prepared shrimp in airtight containers are separate lines. Do not add them to each other or to chapter 03. The frozen lines are already inside chapter 03. The prepared lines are not. The headings 0306 and 1605 are not stored. Live, fresh, and chilled shrimps, and dried, salted, or smoked shrimps, are not stored. The shrimp quote is dollars per kilogram. The column is labeled Shrimps, Mexican. The description is US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004. November 2023 through November 2026 were not published as numbers. The quote is not linked to any of these customs lines. Do not add the shrimp quote to the fish-meal quote.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

@@ -783,6 +783,22 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Shrimps and prawns, prepared or preserved, in airtight containers. Not the other prepared line (160521) and not frozen shrimp (030616 or 030617). Not inside chapter 03. The heading 1605 is not stored. The Pink Sheet quote is not this line's price. Do not add this line to 160521. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "151211",
+    name: "Sunflower-seed or safflower oil, crude",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Crude sunflower-seed or safflower oil and its fractions. One customs line covers both oils, so it is not pure sunflower and not pure safflower. Not other sunflower-seed or safflower oil (151219), not cotton-seed oil (151221 or 151229), and not soybean, palm, coconut, palm-kernel, or groundnut oil. The heading 1512 is not stored. The Pink Sheet sunflower-oil quote excludes safflower. Through August 2020 it is European crude, f.o.b. Rotterdam. September 2020 through October 2024 is Dutch crude, f.o.b. Rotterdam. From November 2024 it is an EU cash quote, f.o.b. Rotterdam, and is not labeled crude, so it is not linked to this line. Do not add this line to 151219. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "151219",
+    name: "Sunflower-seed or safflower oil, other",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "subheading",
+    note: "Sunflower-seed or safflower oil and its fractions other than crude. One customs line covers both oils, so it is not pure sunflower and not pure safflower. Not crude sunflower-seed or safflower oil (151211) and not cotton-seed oil (151221 or 151229). The heading 1512 is not stored. The Pink Sheet sunflower-oil quote is not this line's price. Do not add this line to 151211. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -1326,6 +1342,15 @@ export const PRICE_SERIES = [
     category: "Food & agriculture",
     note: "The monthly column is labeled Shrimps, Mexican. The description sheet says US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004, and New York before that. US dollars per kilogram. The stored window, January 2015 through October 2023, is the US brown specification. November 2023 through November 2026 were not published as numbers. The column name and the description do not name the same origin, and the quote is one count and form, so it is not linked to other frozen shrimps and prawns (030617), frozen cold-water shrimps (030616), or either prepared line (160521 or 160529). Not chapter 03, not the fish-meal quote, and not a bilateral unit value.",
   },
+  {
+    code: "sunflower-oil",
+    name: "Sunflower oil",
+    unit: "USD/mt",
+    header: "Sunflower oil",
+    relatedHs: null,
+    category: "Food & agriculture",
+    note: "Sunflower oil in US dollars per metric ton. February 2011 through August 2020 is European crude, f.o.b. Rotterdam. September 2020 through October 2024 is Dutch sunflower oil, crude, f.o.b. Rotterdam. From November 2024 it is an EU cash quote, f.o.b. Rotterdam, and is not labeled crude. The stored window, January 2015 through November 2026, includes those specifications. The quote excludes safflower. Each customs line includes safflower, so the quote is not linked to crude sunflower-seed or safflower oil (151211) or to other sunflower-seed or safflower oil (151219). Not cotton-seed oil, not palm oil, not soybean oil, and not a bilateral unit value.",
+  },
 ];
 
 export const LOGISTICS_SERIES = [
@@ -1563,6 +1588,7 @@ export function observatoryStatus(db) {
       "Fresh or chilled lamb carcasses, fresh or chilled sheep carcasses, frozen bone-in sheep cuts, and goat meat are separate lines. Do not add them. The frozen bone-in line includes lamb cuts as well as cuts of other sheep. Goat meat includes fresh, chilled, and frozen meat. The heading 0204 is not stored. Live sheep and live goats are not stored. The lamb quote is dollars per kilogram. Through December 2019 it is a United States boxed leg cut. From January 2020 it is New Zealand frozen lamb cuts, c.i.f. China. The stored window includes both, so the quote is not linked to any of these customs lines. The Pink Sheet has no goat-meat series. Do not add the lamb quote to the beef quote or the chicken quote.",
       "Fish meal, fish oil other than liver oil, and fish-liver oils are separate lines. Do not add them to each other or to chapter 03. Fish meal includes meal of crustaceans, molluscs, and other aquatic invertebrates. Customs weight is not contained protein. The headings 2301 and 1504 are not stored. Meat meal and marine-mammal oil are not stored. The fish-meal quote is dollars per metric ton. Through December 2020 it is German fish meal, 64 percent protein, ex-works Hamburg. January 2021 through June 2026 is Danish fish meal, 64 percent protein, f.o.b. Bremen. From July 2026 it is herring fish meal, 64 percent protein, f.o.b. North Germany. The stored window includes those specifications, so the quote is not linked to the fish-meal customs line. The Pink Sheet has no fish-oil series. Do not add the fish-meal quote to the soybean-meal quote.",
       "Frozen cold-water shrimps and prawns, other frozen shrimps and prawns, prepared shrimp not in airtight containers, and prepared shrimp in airtight containers are separate lines. Do not add them to each other or to chapter 03. The frozen lines are already inside chapter 03. The prepared lines are not. The headings 0306 and 1605 are not stored. Live, fresh, and chilled shrimps, and dried, salted, or smoked shrimps, are not stored. The shrimp quote is dollars per kilogram. The column is labeled Shrimps, Mexican. The description is US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004. November 2023 through November 2026 were not published as numbers. The quote is not linked to any of these customs lines. Do not add the shrimp quote to the fish-meal quote.",
+      "Crude sunflower-seed or safflower oil and other sunflower-seed or safflower oil are separate lines. Do not add them to each other or to soybean oil, palm oil, coconut oil, palm kernel oil, or groundnut oil. Each customs line includes safflower, so it is not pure sunflower oil. Cotton-seed oil is not stored. The heading 1512 is not stored. The sunflower-oil quote is dollars per metric ton. Through August 2020 it is European crude, f.o.b. Rotterdam. September 2020 through October 2024 is Dutch crude, f.o.b. Rotterdam. From November 2024 it is an EU cash quote, f.o.b. Rotterdam, and is not labeled crude. The stored window includes those specifications, and the quote excludes safflower, so it is not linked to either customs line. Do not add the sunflower-oil quote to the soybean-oil quote or the palm-oil quote.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

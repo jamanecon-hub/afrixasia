@@ -245,7 +245,7 @@ export const PRODUCTS = [
     category: "Minerals & energy",
     parentHs: null,
     level: "heading",
-    note: "Petroleum oils and oils from bituminous minerals, crude. Not refined petroleum (2710), not coal (2701), and not liquefied natural gas (271111), propane (271112), butanes (271113), or gaseous natural gas (271121).",
+    note: "Petroleum oils and oils from bituminous minerals, crude. Not light petroleum oils (271012), not other petroleum oils (271019), not biodiesel blends (271020), not coal (2701), and not liquefied natural gas (271111), propane (271112), butanes (271113), or gaseous natural gas (271121). The heading 2710 is not stored. Do not add this heading to either refined line.",
   },
   {
     hsCode: "271111",
@@ -253,7 +253,7 @@ export const PRODUCTS = [
     category: "Minerals & energy",
     parentHs: null,
     level: "subheading",
-    note: "Liquefied natural gas. Not gaseous natural gas (271121), not propane (271112), not butanes (271113), not other liquefied petroleum gases (271119), not crude petroleum (2709), and not refined petroleum (2710). Customs weight in kilograms is not energy content in million British thermal units. The Japan LNG quote is not this line's bilateral unit value. An export statement is not the partner's import statement.",
+    note: "Liquefied natural gas. Not gaseous natural gas (271121), not propane (271112), not butanes (271113), not other liquefied petroleum gases (271119), not crude petroleum (2709), not light petroleum oils (271012), and not other petroleum oils (271019). Customs weight in kilograms is not energy content in million British thermal units. The Japan LNG quote is not this line's bilateral unit value. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "271112",
@@ -798,6 +798,22 @@ export const PRODUCTS = [
     parentHs: null,
     level: "subheading",
     note: "Sunflower-seed or safflower oil and its fractions other than crude. One customs line covers both oils, so it is not pure sunflower and not pure safflower. Not crude sunflower-seed or safflower oil (151211) and not cotton-seed oil (151221 or 151229). The heading 1512 is not stored. The Pink Sheet sunflower-oil quote is not this line's price. Do not add this line to 151211. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "271012",
+    name: "Light petroleum oils",
+    category: "Minerals & energy",
+    parentHs: null,
+    level: "subheading",
+    note: "Light petroleum oils and preparations, of which at least 90 percent by volume distils at 210°C. The line includes motor gasoline and other light oils. Not other petroleum oils (271019), not biodiesel blends (271020), and not crude petroleum (2709). Not liquefied natural gas, propane, butanes, or gaseous natural gas. The heading 2710 is not stored. Customs kilograms are not barrels. The Pink Sheet has no refined-petroleum series. Brent and Dubai are crude quotes, so they are not this line's price. Do not add this line to 271019 or to 2709. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "271019",
+    name: "Other petroleum oils",
+    category: "Minerals & energy",
+    parentHs: null,
+    level: "subheading",
+    note: "Petroleum oils and preparations other than light oils. One customs line covers gas oil, diesel, fuel oil, kerosene, jet fuel, and lubricating oils, so it is not any one of those products. Not light petroleum oils (271012), not biodiesel blends (271020), and not crude petroleum (2709). The heading 2710 is not stored. Customs kilograms are not barrels. The Pink Sheet has no refined-petroleum series. Brent and Dubai are crude quotes, so they are not this line's price. Do not add this line to 271012 or to 2709. An export statement is not the partner's import statement.",
   },
 ];
 
@@ -1589,6 +1605,7 @@ export function observatoryStatus(db) {
       "Fish meal, fish oil other than liver oil, and fish-liver oils are separate lines. Do not add them to each other or to chapter 03. Fish meal includes meal of crustaceans, molluscs, and other aquatic invertebrates. Customs weight is not contained protein. The headings 2301 and 1504 are not stored. Meat meal and marine-mammal oil are not stored. The fish-meal quote is dollars per metric ton. Through December 2020 it is German fish meal, 64 percent protein, ex-works Hamburg. January 2021 through June 2026 is Danish fish meal, 64 percent protein, f.o.b. Bremen. From July 2026 it is herring fish meal, 64 percent protein, f.o.b. North Germany. The stored window includes those specifications, so the quote is not linked to the fish-meal customs line. The Pink Sheet has no fish-oil series. Do not add the fish-meal quote to the soybean-meal quote.",
       "Frozen cold-water shrimps and prawns, other frozen shrimps and prawns, prepared shrimp not in airtight containers, and prepared shrimp in airtight containers are separate lines. Do not add them to each other or to chapter 03. The frozen lines are already inside chapter 03. The prepared lines are not. The headings 0306 and 1605 are not stored. Live, fresh, and chilled shrimps, and dried, salted, or smoked shrimps, are not stored. The shrimp quote is dollars per kilogram. The column is labeled Shrimps, Mexican. The description is US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004. November 2023 through November 2026 were not published as numbers. The quote is not linked to any of these customs lines. Do not add the shrimp quote to the fish-meal quote.",
       "Crude sunflower-seed or safflower oil and other sunflower-seed or safflower oil are separate lines. Do not add them to each other or to soybean oil, palm oil, coconut oil, palm kernel oil, or groundnut oil. Each customs line includes safflower, so it is not pure sunflower oil. Cotton-seed oil is not stored. The heading 1512 is not stored. The sunflower-oil quote is dollars per metric ton. Through August 2020 it is European crude, f.o.b. Rotterdam. September 2020 through October 2024 is Dutch crude, f.o.b. Rotterdam. From November 2024 it is an EU cash quote, f.o.b. Rotterdam, and is not labeled crude. The stored window includes those specifications, and the quote excludes safflower, so it is not linked to either customs line. Do not add the sunflower-oil quote to the soybean-oil quote or the palm-oil quote.",
+      "Light petroleum oils and other petroleum oils are separate lines. Do not add them to each other or to crude petroleum, liquefied natural gas, propane, butanes, or gaseous natural gas. Light oils are those of which at least 90 percent by volume distils at 210°C, including motor gasoline. The other-oils line includes gas oil, diesel, fuel oil, kerosene, and lubricating oils, so it is not any one of those products. Customs kilograms are not barrels. Biodiesel blends are not stored. The heading 2710 is not stored. The Pink Sheet has no refined-petroleum series. Brent and Dubai are crude quotes, so they are not linked to either refined line.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

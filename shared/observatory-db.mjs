@@ -77,7 +77,7 @@ export const PRODUCTS = [
     category: "Food & agriculture",
     parentHs: null,
     level: "heading",
-    note: "Matches the curated wheat and meslin reference.",
+    note: "Wheat and meslin grain. Not wheat or meslin flour (1101). The US soft red winter and hard red winter quotes are grain prices for this heading, not a flour price. Do not add this heading to 1101.",
   },
   {
     hsCode: "1006",
@@ -815,6 +815,14 @@ export const PRODUCTS = [
     level: "subheading",
     note: "Petroleum oils and preparations other than light oils. One customs line covers gas oil, diesel, fuel oil, kerosene, jet fuel, and lubricating oils, so it is not any one of those products. Not light petroleum oils (271012), not biodiesel blends (271020), and not crude petroleum (2709). The heading 2710 is not stored. Customs kilograms are not barrels. The Pink Sheet has no refined-petroleum series. Brent and Dubai are crude quotes, so they are not this line's price. Do not add this line to 271012 or to 2709. An export statement is not the partner's import statement.",
   },
+  {
+    hsCode: "1101",
+    name: "Wheat or meslin flour",
+    category: "Food & agriculture",
+    parentHs: null,
+    level: "heading",
+    note: "Flour of wheat or meslin. The line includes meslin, so it is not pure wheat flour. Not wheat and meslin grain (1001), not cereal flours other than wheat or meslin (1102), not groats, meal, and pellets (1103), and not mixes and doughs (1901). The US soft red winter and hard red winter quotes are grain prices linked to 1001, not to this heading. Do not add this heading to 1001. An export statement is not the partner's import statement.",
+  },
 ];
 
 export const PRICE_SERIES = [
@@ -933,7 +941,7 @@ export const PRICE_SERIES = [
     header: "Wheat, US SRW",
     relatedHs: "1001",
     category: "Food & agriculture",
-    note: "US No. 2 soft red winter wheat, export price delivered at the US Gulf. Not Egypt's or Algeria's import unit value.",
+    note: "US No. 2 soft red winter wheat, export price delivered at the US Gulf. Grain, linked to wheat and meslin (1001), not to wheat or meslin flour (1101). Not Egypt's or Algeria's import unit value, and not additive with hard red winter wheat.",
   },
   {
     code: "wheat-us-hrw",
@@ -942,7 +950,7 @@ export const PRICE_SERIES = [
     header: "Wheat, US HRW",
     relatedHs: "1001",
     category: "Food & agriculture",
-    note: "US No. 2 hard red winter wheat, Gulf export price. Not additive with soft red winter wheat.",
+    note: "US No. 2 hard red winter wheat, Gulf export price. Grain, linked to wheat and meslin (1001), not to wheat or meslin flour (1101). Not additive with soft red winter wheat.",
   },
   {
     code: "orange",
@@ -1606,6 +1614,7 @@ export function observatoryStatus(db) {
       "Frozen cold-water shrimps and prawns, other frozen shrimps and prawns, prepared shrimp not in airtight containers, and prepared shrimp in airtight containers are separate lines. Do not add them to each other or to chapter 03. The frozen lines are already inside chapter 03. The prepared lines are not. The headings 0306 and 1605 are not stored. Live, fresh, and chilled shrimps, and dried, salted, or smoked shrimps, are not stored. The shrimp quote is dollars per kilogram. The column is labeled Shrimps, Mexican. The description is US brown shrimp, shell-on, headless, in frozen blocks, 26 to 30 count per pound, wholesale in the United States from 2004. November 2023 through November 2026 were not published as numbers. The quote is not linked to any of these customs lines. Do not add the shrimp quote to the fish-meal quote.",
       "Crude sunflower-seed or safflower oil and other sunflower-seed or safflower oil are separate lines. Do not add them to each other or to soybean oil, palm oil, coconut oil, palm kernel oil, or groundnut oil. Each customs line includes safflower, so it is not pure sunflower oil. Cotton-seed oil is not stored. The heading 1512 is not stored. The sunflower-oil quote is dollars per metric ton. Through August 2020 it is European crude, f.o.b. Rotterdam. September 2020 through October 2024 is Dutch crude, f.o.b. Rotterdam. From November 2024 it is an EU cash quote, f.o.b. Rotterdam, and is not labeled crude. The stored window includes those specifications, and the quote excludes safflower, so it is not linked to either customs line. Do not add the sunflower-oil quote to the soybean-oil quote or the palm-oil quote.",
       "Light petroleum oils and other petroleum oils are separate lines. Do not add them to each other or to crude petroleum, liquefied natural gas, propane, butanes, or gaseous natural gas. Light oils are those of which at least 90 percent by volume distils at 210°C, including motor gasoline. The other-oils line includes gas oil, diesel, fuel oil, kerosene, and lubricating oils, so it is not any one of those products. Customs kilograms are not barrels. Biodiesel blends are not stored. The heading 2710 is not stored. The Pink Sheet has no refined-petroleum series. Brent and Dubai are crude quotes, so they are not linked to either refined line.",
+      "Wheat or meslin flour is separate from wheat and meslin grain. Do not add them. The flour line includes meslin, so it is not pure wheat flour. Other cereal flours, groats, meal, pellets, and mixes and doughs are not stored. The US wheat quotes are grain prices and are not the price of flour.",
       "Figures are historical statistical extracts, not orders or available inventory.",
       "The USD figure on a trade row is the reported trade value. Quantity or weight flagged as estimated is omitted, not shown as a measurement.",
       "Monthly prices are World Bank nominal reference quotes. They are not the unit value of a bilateral flow. Fertilizer quotes for the same month are separate benchmarks and are not added together.",

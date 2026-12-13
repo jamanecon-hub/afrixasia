@@ -173,7 +173,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "heading",
-    note: "Natural calcium phosphates, natural aluminium calcium phosphates, and phosphatic chalk. Not manufactured DAP (310530), triple superphosphate (310311), urea, or potassium chloride. Do not add this heading to those lines.",
+    note: "Natural calcium phosphates, natural aluminium calcium phosphates, and phosphatic chalk. Not phosphoric acid (280920), not manufactured DAP (310530), triple superphosphate (310311), urea, or potassium chloride. Do not add this heading to those lines.",
   },
   {
     hsCode: "310210",
@@ -189,7 +189,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "Superphosphates containing 35 percent or more by weight of diphosphorus pentaoxide. Other superphosphates (310319) are not included. Not phosphate rock and not DAP.",
+    note: "Superphosphates containing 35 percent or more by weight of diphosphorus pentaoxide. Other superphosphates (310319) are not included. Not phosphoric acid (280920), not phosphate rock, and not DAP.",
   },
   {
     hsCode: "310420",
@@ -205,7 +205,15 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "DAP. Not monoammonium phosphate (310540) and not triple superphosphate (310311).",
+    note: "DAP. Not phosphoric acid (280920), not monoammonium phosphate (310540), and not triple superphosphate (310311).",
+  },
+  {
+    hsCode: "280920",
+    name: "Phosphoric acid and polyphosphoric acids",
+    category: "Fertilizers",
+    parentHs: null,
+    level: "subheading",
+    note: "Phosphoric acid and polyphosphoric acids. One customs line covers both, so it is not pure phosphoric acid. Not diphosphorus pentaoxide (280910), not phosphate rock (2510), not triple superphosphate (310311), and not diammonium phosphate (310530). The heading 2809 is not stored. Customs kilograms are not contained phosphorus pentoxide. The Pink Sheet has no phosphoric-acid series. The phosphate-rock, DAP, and TSP quotes are not this line's price. Do not add this line to those fertilizer lines. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "1005",
@@ -1017,7 +1025,7 @@ export const PRICE_SERIES = [
     header: "Phosphate rock",
     relatedHs: "2510",
     category: "Fertilizers",
-    note: "Phosphate rock, f.o.b. North Africa. One published grade, not the unit value of HS 2510, and not additive with DAP, TSP, urea, or potassium chloride.",
+    note: "Phosphate rock, f.o.b. North Africa. One published grade, not the unit value of HS 2510, not phosphoric acid (280920), and not additive with DAP, TSP, urea, or potassium chloride.",
   },
   {
     code: "dap",
@@ -1026,7 +1034,7 @@ export const PRICE_SERIES = [
     header: "DAP",
     relatedHs: "310530",
     category: "Fertilizers",
-    note: "Diammonium phosphate, spot, f.o.b. US Gulf. Not the unit value of HS 310530. Not additive with TSP, phosphate rock, urea, or potassium chloride.",
+    note: "Diammonium phosphate, spot, f.o.b. US Gulf. Not the unit value of HS 310530. Not phosphoric acid (280920). Not additive with TSP, phosphate rock, urea, or potassium chloride.",
   },
   {
     code: "tsp",
@@ -1035,7 +1043,7 @@ export const PRICE_SERIES = [
     header: "TSP",
     relatedHs: "310311",
     category: "Fertilizers",
-    note: "Triple superphosphate, spot, import US Gulf. Not the unit value of HS 310311. Not additive with DAP.",
+    note: "Triple superphosphate, spot, import US Gulf. Not the unit value of HS 310311. Not phosphoric acid (280920). Not additive with DAP.",
   },
   {
     code: "urea",
@@ -1635,7 +1643,7 @@ export function observatoryStatus(db) {
       "Export and import rows are different reporters' statements. Do not add them as one shipment.",
       "HS 610910 is inside chapter 61. Chapter totals are not additive with their lines, or with each other.",
       "HS 080132 is shelled cashew and is not part of 080131. Cocoa paste, butter, and powder are not part of cocoa beans.",
-      "Phosphate rock, urea, triple superphosphate, potassium chloride, and diammonium phosphate are separate fertilizer lines. Do not add them.",
+      "Phosphate rock, urea, triple superphosphate, potassium chloride, diammonium phosphate, and phosphoric acid are separate fertilizer lines. Do not add them. The phosphoric-acid line includes polyphosphoric acids, so it is not pure phosphoric acid. Diphosphorus pentaoxide and the heading 2809 are not stored. Customs kilograms are not contained phosphorus pentoxide. The Pink Sheet has no phosphoric-acid series. The phosphate-rock, DAP, and TSP quotes are not a phosphoric-acid price.",
       "Maize, groundnuts, cane or beet sugar, and natural rubber are separate lines. Do not add them to rice, sesame, or each other. World, EU, and US sugar quotes are alternative benchmarks. TSR20 and RSS3 are alternative rubber benchmarks.",
       "Crude petroleum, coal, iron ore, copper ore, and copper cathodes are separate lines. Do not add crude to coal, or copper ore to copper cathodes. Brent and Dubai are alternative crude benchmarks. The copper quote is refined metal, not ore, not unrefined copper and copper anodes, and not copper waste and scrap. Iron ore is dollars per dry metric ton.",
       "Unwrought gold, semi-manufactured gold, unwrought platinum, semi-manufactured platinum, and unwrought silver are separate lines. Do not add them to each other or to copper. Gold, platinum, and silver quotes are US dollars per troy ounce and are not added together. The gold quote is linked to unwrought gold, not semi-manufactured gold.",

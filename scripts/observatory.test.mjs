@@ -3690,12 +3690,12 @@ assert.equal(groundnutCount.get("2305:2023"), 11);
 assert.equal(groundnutCount.get("2305:2024"), 7);
 assert.equal(groundnutCount.get("2305:2025"), 5);
 
-for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790", "151311", "151319", "151321", "151329", "150810", "150890", "2305", "020130", "020230", "020712", "020714", "020410", "020421", "020442", "020450", "230120", "150420", "150410", "030616", "030617", "160521", "160529", "151211", "151219", "271012", "271019", "1101", "740400", "740200", "010229", "010410", "010420", "280920", "250300", "280700"]) {
+for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790", "151311", "151319", "151321", "151329", "150810", "150890", "2305", "020130", "020230", "020712", "020714", "020410", "020421", "020442", "020450", "230120", "150420", "150410", "030616", "030617", "160521", "160529", "151211", "151219", "271012", "271019", "1101", "740400", "740200", "010229", "010410", "010420", "280920", "250300", "280700", "281410", "281420"]) {
   const quote = queryPrices(db, { hsCode: code, from: "2015-01", to: "2026-10", page: 1, perPage: 5 });
   assert.equal(quote.total, 0, code);
 }
 
-for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190", "1513", "0201", "0202", "0207", "020120", "020220", "020610", "020711", "020713", "160232", "160250", "0204", "010221", "010231", "010239", "0102", "0104", "020422", "020423", "020430", "020441", "020443", "2301", "230110", "1504", "150430", "0306", "1605", "030635", "030636", "030695", "1512", "151221", "151229", "2710", "271020", "1102", "1103", "1901", "110100", "7404", "740312", "7402", "740313", "740319", "2809", "280910", "2503", "2807", "280200"]) {
+for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190", "1513", "0201", "0202", "0207", "020120", "020220", "020610", "020711", "020713", "160232", "160250", "0204", "010221", "010231", "010239", "0102", "0104", "020422", "020423", "020430", "020441", "020443", "2301", "230110", "1504", "150430", "0306", "1605", "030635", "030636", "030695", "1512", "151221", "151229", "2710", "271020", "1102", "1103", "1901", "110100", "7404", "740312", "7402", "740313", "740319", "2809", "280910", "2503", "2807", "280200", "2814"]) {
   const product = db.prepare("SELECT hs_code FROM products WHERE hs_code = ?").get(code);
   assert.equal(product, undefined, code);
 }
@@ -8749,6 +8749,625 @@ assert.equal(acidByYear.get(2023), 206);
 assert.equal(acidByYear.get(2024), 167);
 assert.equal(acidByYear.get(2025), 146);
 
+const moroccoSaudiAmmonia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const saudiMoroccoAmmonia = queryTrade(db, {
+  reporterIso3: "SAU",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoSaudiAmmonia2023 = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2023,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const saudiMoroccoAmmonia2023 = queryTrade(db, {
+  reporterIso3: "SAU",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoSaudiAmmonia2025 = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const saudiMoroccoAmmonia2025 = queryTrade(db, {
+  reporterIso3: "SAU",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoSaudiAqueous = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoSaudiSulfuric = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["280700"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(moroccoSaudiAmmonia.rows[0].product, "Anhydrous ammonia");
+assert.equal(moroccoSaudiAmmonia.rows[0].category, "Fertilizers");
+assert.equal(moroccoSaudiAmmonia.rows[0].valueUsd, 449278050.44);
+assert.equal(moroccoSaudiAmmonia.rows[0].quantity, 951646200);
+assert.equal(moroccoSaudiAmmonia.rows[0].netWeightKg, 951646200);
+assert.equal(moroccoSaudiAmmonia.rows[0].quantityUnit, "kg");
+assert.equal(moroccoSaudiAmmonia.rows[0].quantityStatus, "reported");
+assert.equal(saudiMoroccoAmmonia.rows[0].valueUsd, 171129352.255);
+assert.equal(saudiMoroccoAmmonia.rows[0].quantity, 451400000);
+assert.equal(saudiMoroccoAmmonia.rows[0].netWeightKg, 451400000);
+assert.notEqual(moroccoSaudiAmmonia.rows[0].valueUsd, saudiMoroccoAmmonia.rows[0].valueUsd);
+assert.notEqual(moroccoSaudiAmmonia.rows[0].netWeightKg, saudiMoroccoAmmonia.rows[0].netWeightKg);
+assert.equal(saudiMoroccoAmmonia2023.rows[0].valueUsd, 191405432.282);
+assert.equal(saudiMoroccoAmmonia2023.rows[0].quantity, null);
+assert.equal(saudiMoroccoAmmonia2023.rows[0].netWeightKg, null);
+assert.equal(saudiMoroccoAmmonia2023.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(saudiMoroccoAmmonia2023.rows[0].weightStatus, "estimated_omitted");
+assert.equal(moroccoSaudiAmmonia2023.rows[0].valueUsd, 244028721.362);
+assert.equal(moroccoSaudiAmmonia2023.rows[0].quantity, 431391500);
+assert.equal(moroccoSaudiAmmonia2023.rows[0].netWeightKg, 431391500);
+assert.equal(moroccoSaudiAmmonia2023.rows[0].quantityStatus, "reported");
+assert.notEqual(moroccoSaudiAmmonia2023.rows[0].valueUsd, saudiMoroccoAmmonia2023.rows[0].valueUsd);
+assert.equal(moroccoSaudiAmmonia2025.rows[0].valueUsd, 292324532.911);
+assert.equal(moroccoSaudiAmmonia2025.rows[0].netWeightKg, 673856066);
+assert.equal(saudiMoroccoAmmonia2025.rows[0].valueUsd, 104238047.97);
+assert.equal(saudiMoroccoAmmonia2025.rows[0].netWeightKg, 277500000);
+assert.notEqual(moroccoSaudiAmmonia.rows[0].valueUsd, moroccoSaudiAmmonia2023.rows[0].valueUsd);
+assert.notEqual(moroccoSaudiAmmonia.rows[0].valueUsd, moroccoSaudiAmmonia2025.rows[0].valueUsd);
+assert.notEqual(saudiMoroccoAmmonia.rows[0].valueUsd, saudiMoroccoAmmonia2023.rows[0].valueUsd);
+assert.notEqual(saudiMoroccoAmmonia.rows[0].valueUsd, saudiMoroccoAmmonia2025.rows[0].valueUsd);
+assert.equal(moroccoSaudiAqueous.total, 0);
+assert.equal(moroccoSaudiSulfuric.total, 0);
+assert.equal(moroccoSaudiSulfur.rows[0].valueUsd, 218735380.117);
+assert.notEqual(moroccoSaudiAmmonia.rows[0].valueUsd, moroccoSaudiSulfur.rows[0].valueUsd);
+
+const moroccoQatarAmmonia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "QAT",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const qatarMoroccoAmmonia = queryTrade(db, {
+  reporterIso3: "QAT",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoQatarAmmonia2023 = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "QAT",
+  flow: "import",
+  year: 2023,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoQatarAmmonia2025 = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "QAT",
+  flow: "import",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const qatarMoroccoAmmonia2023 = queryTrade(db, {
+  reporterIso3: "QAT",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const qatarMoroccoAmmonia2025 = queryTrade(db, {
+  reporterIso3: "QAT",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoUaeAmmonia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "ARE",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const uaeMoroccoAmmonia = queryTrade(db, {
+  reporterIso3: "ARE",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(moroccoQatarAmmonia.rows[0].valueUsd, 135060565.522);
+assert.equal(moroccoQatarAmmonia.rows[0].quantity, 283821400);
+assert.equal(moroccoQatarAmmonia.rows[0].netWeightKg, 283821400);
+assert.equal(qatarMoroccoAmmonia.total, 0);
+assert.equal(moroccoQatarAmmonia2023.rows[0].valueUsd, 38294700.834);
+assert.equal(moroccoQatarAmmonia2023.rows[0].netWeightKg, 101158500);
+assert.equal(moroccoQatarAmmonia2025.rows[0].valueUsd, 76476259.46);
+assert.equal(moroccoQatarAmmonia2025.rows[0].netWeightKg, 150248886);
+assert.equal(qatarMoroccoAmmonia2023.total, 0);
+assert.equal(qatarMoroccoAmmonia2025.total, 0);
+assert.notEqual(moroccoQatarAmmonia.rows[0].valueUsd, moroccoQatarAmmonia2023.rows[0].valueUsd);
+assert.notEqual(moroccoQatarAmmonia.rows[0].valueUsd, moroccoQatarAmmonia2025.rows[0].valueUsd);
+assert.equal(moroccoUaeAmmonia.rows[0].valueUsd, 11233095.18);
+assert.equal(moroccoUaeAmmonia.rows[0].quantity, 20000400);
+assert.equal(moroccoUaeAmmonia.rows[0].netWeightKg, 20000400);
+assert.equal(uaeMoroccoAmmonia.total, 0);
+assert.notEqual(moroccoQatarAmmonia.rows[0].valueUsd, moroccoUaeAmmonia.rows[0].valueUsd);
+assert.notEqual(moroccoQatarAmmonia.rows[0].valueUsd, moroccoSaudiAmmonia.rows[0].valueUsd);
+
+const omanMoroccoAmmonia = queryTrade(db, {
+  reporterIso3: "OMN",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoOmanAmmonia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "OMN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const indonesiaMoroccoAmmonia = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoIndonesiaAmmonia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "IDN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoIndonesiaAqueous = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "IDN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(omanMoroccoAmmonia.rows[0].valueUsd, 40809966.126);
+assert.equal(omanMoroccoAmmonia.rows[0].netWeightKg, 129850293);
+assert.equal(moroccoOmanAmmonia.rows[0].valueUsd, 114243126.942);
+assert.equal(moroccoOmanAmmonia.rows[0].netWeightKg, 254256860);
+assert.notEqual(omanMoroccoAmmonia.rows[0].valueUsd, moroccoOmanAmmonia.rows[0].valueUsd);
+assert.equal(indonesiaMoroccoAmmonia.rows[0].valueUsd, 8223034.55);
+assert.equal(indonesiaMoroccoAmmonia.rows[0].netWeightKg, 26588597);
+assert.equal(moroccoIndonesiaAmmonia.rows[0].valueUsd, 44308622.787);
+assert.equal(moroccoIndonesiaAmmonia.rows[0].netWeightKg, 105204200);
+assert.notEqual(indonesiaMoroccoAmmonia.rows[0].valueUsd, moroccoIndonesiaAmmonia.rows[0].valueUsd);
+assert.equal(moroccoIndonesiaAqueous.total, 0);
+assert.notEqual(omanMoroccoAmmonia.rows[0].valueUsd, indonesiaMoroccoAmmonia.rows[0].valueUsd);
+assert.notEqual(moroccoOmanAmmonia.rows[0].valueUsd, moroccoIndonesiaAmmonia.rows[0].valueUsd);
+
+const egyptTurkeyAnhydrous = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "TUR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const turkeyEgyptAnhydrous = queryTrade(db, {
+  reporterIso3: "TUR",
+  partnerIso3: "EGY",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const egyptTurkeyAqueous = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "TUR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const turkeyEgyptAqueous = queryTrade(db, {
+  reporterIso3: "TUR",
+  partnerIso3: "EGY",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const egyptTurkeyAnhydrous2025 = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "TUR",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const turkeyEgyptAnhydrous2025 = queryTrade(db, {
+  reporterIso3: "TUR",
+  partnerIso3: "EGY",
+  flow: "import",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptTurkeyAnhydrous.rows[0].valueUsd, 29587202.97);
+assert.equal(egyptTurkeyAnhydrous.rows[0].quantity, null);
+assert.equal(egyptTurkeyAnhydrous.rows[0].netWeightKg, null);
+assert.equal(egyptTurkeyAnhydrous.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(egyptTurkeyAnhydrous.rows[0].weightStatus, "estimated_omitted");
+assert.equal(turkeyEgyptAnhydrous.rows[0].valueUsd, 18318159);
+assert.equal(turkeyEgyptAnhydrous.rows[0].quantity, 38080310);
+assert.equal(turkeyEgyptAnhydrous.rows[0].netWeightKg, 38080310);
+assert.notEqual(egyptTurkeyAnhydrous.rows[0].valueUsd, turkeyEgyptAnhydrous.rows[0].valueUsd);
+assert.equal(egyptTurkeyAqueous.rows[0].product, "Ammonia in aqueous solution");
+assert.equal(egyptTurkeyAqueous.rows[0].valueUsd, 6119826.1);
+assert.equal(egyptTurkeyAqueous.rows[0].quantity, null);
+assert.equal(egyptTurkeyAqueous.rows[0].netWeightKg, null);
+assert.equal(egyptTurkeyAqueous.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(turkeyEgyptAqueous.total, 0);
+assert.notEqual(egyptTurkeyAnhydrous.rows[0].valueUsd, egyptTurkeyAqueous.rows[0].valueUsd);
+assert.equal(egyptTurkeyAnhydrous2025.rows[0].valueUsd, 54795490.44);
+assert.equal(egyptTurkeyAnhydrous2025.rows[0].quantity, null);
+assert.equal(egyptTurkeyAnhydrous2025.rows[0].netWeightKg, null);
+assert.equal(egyptTurkeyAnhydrous2025.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(turkeyEgyptAnhydrous2025.rows[0].valueUsd, 28588460);
+assert.equal(turkeyEgyptAnhydrous2025.rows[0].quantity, null);
+assert.equal(turkeyEgyptAnhydrous2025.rows[0].netWeightKg, 65560026);
+assert.equal(turkeyEgyptAnhydrous2025.rows[0].quantityStatus, "not_reported");
+assert.equal(turkeyEgyptAnhydrous2025.rows[0].weightStatus, "reported");
+assert.notEqual(egyptTurkeyAnhydrous2025.rows[0].valueUsd, turkeyEgyptAnhydrous2025.rows[0].valueUsd);
+assert.notEqual(egyptTurkeyAnhydrous.rows[0].valueUsd, egyptTurkeyAnhydrous2025.rows[0].valueUsd);
+assert.notEqual(turkeyEgyptAnhydrous.rows[0].valueUsd, turkeyEgyptAnhydrous2025.rows[0].valueUsd);
+
+const algeriaTurkeyAmmonia = queryTrade(db, {
+  reporterIso3: "DZA",
+  partnerIso3: "TUR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const turkeyAlgeriaAmmonia = queryTrade(db, {
+  reporterIso3: "TUR",
+  partnerIso3: "DZA",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const algeriaTurkeyAmmonia2025 = queryTrade(db, {
+  reporterIso3: "DZA",
+  partnerIso3: "TUR",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const turkeyAlgeriaAmmonia2025 = queryTrade(db, {
+  reporterIso3: "TUR",
+  partnerIso3: "DZA",
+  flow: "import",
+  year: 2025,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(algeriaTurkeyAmmonia.rows[0].valueUsd, 80413272.199);
+assert.equal(algeriaTurkeyAmmonia.rows[0].quantity, null);
+assert.equal(algeriaTurkeyAmmonia.rows[0].netWeightKg, null);
+assert.equal(algeriaTurkeyAmmonia.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(turkeyAlgeriaAmmonia.rows[0].valueUsd, 130931105);
+assert.equal(turkeyAlgeriaAmmonia.rows[0].quantity, 263814570);
+assert.equal(turkeyAlgeriaAmmonia.rows[0].netWeightKg, 263814570);
+assert.notEqual(algeriaTurkeyAmmonia.rows[0].valueUsd, turkeyAlgeriaAmmonia.rows[0].valueUsd);
+assert.equal(algeriaTurkeyAmmonia2025.total, 0);
+assert.equal(turkeyAlgeriaAmmonia2025.rows[0].valueUsd, 47438599);
+assert.equal(turkeyAlgeriaAmmonia2025.rows[0].quantity, null);
+assert.equal(turkeyAlgeriaAmmonia2025.rows[0].netWeightKg, 102905073);
+assert.equal(turkeyAlgeriaAmmonia2025.rows[0].quantityStatus, "not_reported");
+assert.equal(turkeyAlgeriaAmmonia2025.rows[0].weightStatus, "reported");
+assert.notEqual(turkeyAlgeriaAmmonia.rows[0].valueUsd, turkeyAlgeriaAmmonia2025.rows[0].valueUsd);
+assert.notEqual(turkeyAlgeriaAmmonia2025.rows[0].valueUsd, turkeyEgyptAnhydrous2025.rows[0].valueUsd);
+
+const kenyaIndiaAnhydrous = queryTrade(db, {
+  reporterIso3: "KEN",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const indiaKenyaAnhydrous = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "KEN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const kenyaIndiaAqueous = queryTrade(db, {
+  reporterIso3: "KEN",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const indiaKenyaAqueous = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "KEN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(kenyaIndiaAnhydrous.rows[0].valueUsd, 91498.209);
+assert.equal(kenyaIndiaAnhydrous.rows[0].quantity, 58950);
+assert.equal(kenyaIndiaAnhydrous.rows[0].netWeightKg, 58950);
+assert.equal(indiaKenyaAnhydrous.rows[0].valueUsd, 65346.975);
+assert.equal(indiaKenyaAnhydrous.rows[0].quantity, 63740);
+assert.equal(indiaKenyaAnhydrous.rows[0].netWeightKg, 63740);
+assert.notEqual(kenyaIndiaAnhydrous.rows[0].valueUsd, indiaKenyaAnhydrous.rows[0].valueUsd);
+assert.equal(kenyaIndiaAqueous.rows[0].valueUsd, 96150.478);
+assert.equal(kenyaIndiaAqueous.rows[0].quantity, 227227);
+assert.equal(kenyaIndiaAqueous.rows[0].netWeightKg, 227227);
+assert.equal(indiaKenyaAqueous.rows[0].valueUsd, 136477.779);
+assert.equal(indiaKenyaAqueous.rows[0].quantity, 444910);
+assert.equal(indiaKenyaAqueous.rows[0].netWeightKg, 444910);
+assert.notEqual(kenyaIndiaAqueous.rows[0].valueUsd, indiaKenyaAqueous.rows[0].valueUsd);
+assert.notEqual(kenyaIndiaAnhydrous.rows[0].valueUsd, kenyaIndiaAqueous.rows[0].valueUsd);
+assert.notEqual(indiaKenyaAnhydrous.rows[0].valueUsd, indiaKenyaAqueous.rows[0].valueUsd);
+
+const ghanaIndiaAqueous = queryTrade(db, {
+  reporterIso3: "GHA",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const indiaGhanaAqueous = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "GHA",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const ghanaChinaAnhydrous = queryTrade(db, {
+  reporterIso3: "GHA",
+  partnerIso3: "CHN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const chinaGhanaAnhydrous = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "GHA",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const ghanaSriLankaAnhydrous = queryTrade(db, {
+  reporterIso3: "GHA",
+  partnerIso3: "LKA",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const sriLankaGhanaAnhydrous = queryTrade(db, {
+  reporterIso3: "LKA",
+  partnerIso3: "GHA",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(ghanaIndiaAqueous.rows[0].valueUsd, 10253.555);
+assert.equal(ghanaIndiaAqueous.rows[0].quantity, 17307);
+assert.equal(ghanaIndiaAqueous.rows[0].netWeightKg, 17356.71);
+assert.equal(ghanaIndiaAqueous.rows[0].quantityStatus, "reported");
+assert.equal(ghanaIndiaAqueous.rows[0].weightStatus, "reported");
+assert.notEqual(ghanaIndiaAqueous.rows[0].quantity, ghanaIndiaAqueous.rows[0].netWeightKg);
+assert.equal(indiaGhanaAqueous.rows[0].valueUsd, 8191.267);
+assert.equal(indiaGhanaAqueous.rows[0].quantity, 17298);
+assert.equal(indiaGhanaAqueous.rows[0].netWeightKg, 17298);
+assert.notEqual(ghanaIndiaAqueous.rows[0].valueUsd, indiaGhanaAqueous.rows[0].valueUsd);
+assert.notEqual(ghanaIndiaAqueous.rows[0].quantity, indiaGhanaAqueous.rows[0].quantity);
+assert.equal(ghanaChinaAnhydrous.rows[0].valueUsd, 11193.381);
+assert.equal(ghanaChinaAnhydrous.rows[0].quantity, null);
+assert.equal(ghanaChinaAnhydrous.rows[0].netWeightKg, 6800);
+assert.equal(ghanaChinaAnhydrous.rows[0].quantityStatus, "not_reported");
+assert.equal(ghanaChinaAnhydrous.rows[0].weightStatus, "reported");
+assert.equal(chinaGhanaAnhydrous.rows[0].valueUsd, 8158);
+assert.equal(chinaGhanaAnhydrous.rows[0].quantity, 6800);
+assert.equal(chinaGhanaAnhydrous.rows[0].netWeightKg, 6800);
+assert.notEqual(ghanaChinaAnhydrous.rows[0].valueUsd, chinaGhanaAnhydrous.rows[0].valueUsd);
+assert.equal(ghanaSriLankaAnhydrous.rows[0].valueUsd, 34891.247);
+assert.equal(ghanaSriLankaAnhydrous.rows[0].quantity, 223.552);
+assert.equal(ghanaSriLankaAnhydrous.rows[0].netWeightKg, 21376);
+assert.equal(ghanaSriLankaAnhydrous.rows[0].quantityStatus, "reported");
+assert.equal(ghanaSriLankaAnhydrous.rows[0].weightStatus, "reported");
+assert.notEqual(ghanaSriLankaAnhydrous.rows[0].quantity, ghanaSriLankaAnhydrous.rows[0].netWeightKg);
+assert.equal(sriLankaGhanaAnhydrous.rows[0].valueUsd, 38217.049);
+assert.equal(sriLankaGhanaAnhydrous.rows[0].quantity, 15232);
+assert.equal(sriLankaGhanaAnhydrous.rows[0].netWeightKg, 15232);
+assert.notEqual(ghanaSriLankaAnhydrous.rows[0].valueUsd, sriLankaGhanaAnhydrous.rows[0].valueUsd);
+assert.notEqual(ghanaSriLankaAnhydrous.rows[0].netWeightKg, sriLankaGhanaAnhydrous.rows[0].netWeightKg);
+
+const egyptIsraelAqueous = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "ISR",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const israelEgyptAqueous = queryTrade(db, {
+  reporterIso3: "ISR",
+  partnerIso3: "EGY",
+  flow: "import",
+  year: 2023,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+const israelEgyptAqueous2024 = queryTrade(db, {
+  reporterIso3: "ISR",
+  partnerIso3: "EGY",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281420"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptIsraelAqueous.rows[0].valueUsd, 18137380.45);
+assert.equal(egyptIsraelAqueous.rows[0].quantity, null);
+assert.equal(egyptIsraelAqueous.rows[0].netWeightKg, null);
+assert.equal(egyptIsraelAqueous.rows[0].quantityStatus, "not_reported");
+assert.equal(egyptIsraelAqueous.rows[0].weightStatus, "not_reported");
+assert.equal(israelEgyptAqueous.rows[0].valueUsd, 15000);
+assert.equal(israelEgyptAqueous.rows[0].quantity, null);
+assert.equal(israelEgyptAqueous.rows[0].netWeightKg, null);
+assert.equal(israelEgyptAqueous.rows[0].quantityStatus, "not_reported");
+assert.notEqual(egyptIsraelAqueous.rows[0].valueUsd, israelEgyptAqueous.rows[0].valueUsd);
+assert.equal(israelEgyptAqueous2024.rows[0].valueUsd, 20000);
+assert.notEqual(israelEgyptAqueous.rows[0].valueUsd, israelEgyptAqueous2024.rows[0].valueUsd);
+
+const southAfricaSaudiAmmonia = queryTrade(db, {
+  reporterIso3: "ZAF",
+  partnerIso3: "SAU",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+const saudiSouthAfricaAmmonia = queryTrade(db, {
+  reporterIso3: "SAU",
+  partnerIso3: "ZAF",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["281410"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(southAfricaSaudiAmmonia.rows[0].valueUsd, 15262644.944);
+assert.equal(southAfricaSaudiAmmonia.rows[0].netWeightKg, 37647700);
+assert.equal(saudiSouthAfricaAmmonia.rows[0].valueUsd, 13541942.061);
+assert.equal(saudiSouthAfricaAmmonia.rows[0].netWeightKg, 38400000);
+assert.notEqual(southAfricaSaudiAmmonia.rows[0].valueUsd, saudiSouthAfricaAmmonia.rows[0].valueUsd);
+assert.notEqual(southAfricaSaudiAmmonia.rows[0].netWeightKg, saudiSouthAfricaAmmonia.rows[0].netWeightKg);
+
+const ammoniaPriceLinks = db.prepare(`
+  SELECT COUNT(*) AS n FROM price_series
+  WHERE related_hs IN ('281410', '281420')
+`).get().n;
+assert.equal(ammoniaPriceLinks, 0);
+const ureaSeries = db.prepare("SELECT related_hs AS relatedHs FROM price_series WHERE code = 'urea'").get();
+assert.equal(ureaSeries.relatedHs, "310210");
+
+const ammoniaCounts = db.prepare(`
+  SELECT hs_code AS hsCode, year, COUNT(*) AS n
+  FROM trade_flows
+  WHERE hs_code IN ('281410', '281420')
+  GROUP BY hs_code, year
+`).all();
+const ammoniaByKey = new Map(ammoniaCounts.map((row) => [`${row.hsCode}:${row.year}`, row.n]));
+assert.equal(ammoniaByKey.get("281410:2023"), 77);
+assert.equal(ammoniaByKey.get("281410:2024"), 75);
+assert.equal(ammoniaByKey.get("281410:2025"), 71);
+assert.equal(ammoniaByKey.get("281420:2023"), 140);
+assert.equal(ammoniaByKey.get("281420:2024"), 127);
+assert.equal(ammoniaByKey.get("281420:2025"), 102);
+
 const flows = db.prepare("SELECT value_usd, quantity, net_weight_kg FROM trade_flows").all();
 assert.ok(flows.length > 0);
 for (const row of flows) {
@@ -8915,4 +9534,9 @@ console.log("observatory tests passed", {
   moroccoChinaSulfuricUsd: moroccoChinaAcidSulfuric.rows[0].valueUsd,
   chinaMoroccoSulfuricUsd: chinaMoroccoAcidSulfuric.rows[0].valueUsd,
   ghanaIndiaSulfuricKg: ghanaIndiaSulfuric.rows[0].netWeightKg,
+  moroccoSaudiAmmoniaUsd: moroccoSaudiAmmonia.rows[0].valueUsd,
+  saudiMoroccoAmmoniaUsd: saudiMoroccoAmmonia.rows[0].valueUsd,
+  moroccoQatarAmmoniaUsd: moroccoQatarAmmonia.rows[0].valueUsd,
+  egyptTurkeyAnhydrousUsd: egyptTurkeyAnhydrous.rows[0].valueUsd,
+  kenyaIndiaAqueousKg: kenyaIndiaAqueous.rows[0].netWeightKg,
 });

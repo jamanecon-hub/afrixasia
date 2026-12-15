@@ -181,7 +181,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "Urea, whether or not in aqueous solution. Not the other nitrogenous fertilizers in heading 3102, and not an NPK mixture.",
+    note: "Urea, whether or not in aqueous solution. Not the other nitrogenous fertilizers in heading 3102, and not an NPK mixture. Not anhydrous ammonia (281410) and not ammonia in aqueous solution (281420).",
   },
   {
     hsCode: "310311",
@@ -230,6 +230,22 @@ export const PRODUCTS = [
     parentHs: null,
     level: "subheading",
     note: "Sulfuric acid and oleum. One customs line covers both, so it is not pure sulfuric acid. Not sulfur (250300), not phosphoric acid (280920), not phosphate rock (2510), not triple superphosphate (310311), and not diammonium phosphate (310530). The heading 2807 is not stored. Customs kilograms are not contained sulfur. The Pink Sheet has no sulfuric-acid series. Do not add this line to sulfur or to those fertilizer lines. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "281410",
+    name: "Anhydrous ammonia",
+    category: "Fertilizers",
+    parentHs: null,
+    level: "subheading",
+    note: "Anhydrous ammonia. Not ammonia in aqueous solution (281420), not urea whether or not in aqueous solution (310210), not phosphoric acid (280920), not sulfur (250300), and not sulfuric acid or oleum (280700). The heading 2814 is not stored. Customs kilograms are not contained nitrogen. The Pink Sheet has no ammonia series. The urea quote is linked to 310210, not to this line. Do not add this line to aqueous ammonia or to urea. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "281420",
+    name: "Ammonia in aqueous solution",
+    category: "Fertilizers",
+    parentHs: null,
+    level: "subheading",
+    note: "Ammonia in aqueous solution. Not anhydrous ammonia (281410) and not urea, including urea in aqueous solution (310210). The heading 2814 is not stored. Customs kilograms are not contained nitrogen. The Pink Sheet has no ammonia series. The urea quote is not this line's price. Do not add this line to anhydrous ammonia or to urea. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "1005",
@@ -1068,7 +1084,7 @@ export const PRICE_SERIES = [
     header: "Urea",
     relatedHs: "310210",
     category: "Fertilizers",
-    note: "Urea prill, spot f.o.b. Middle East from March 2022; previously f.o.b. Black Sea. Not the unit value of HS 310210.",
+    note: "Urea prill, spot f.o.b. Middle East from March 2022; previously f.o.b. Black Sea. Not the unit value of HS 310210. Not a price for anhydrous ammonia (281410) or ammonia in aqueous solution (281420).",
   },
   {
     code: "potassium-chloride",
@@ -1660,6 +1676,7 @@ export function observatoryStatus(db) {
       "HS 610910 is inside chapter 61. Chapter totals are not additive with their lines, or with each other.",
       "HS 080132 is shelled cashew and is not part of 080131. Cocoa paste, butter, and powder are not part of cocoa beans.",
       "Phosphate rock, urea, triple superphosphate, potassium chloride, diammonium phosphate, and phosphoric acid are separate fertilizer lines. Do not add them. The phosphoric-acid line includes polyphosphoric acids, so it is not pure phosphoric acid. Diphosphorus pentaoxide and the heading 2809 are not stored. Customs kilograms are not contained phosphorus pentoxide. The Pink Sheet has no phosphoric-acid series. The phosphate-rock, DAP, and TSP quotes are not a phosphoric-acid price.",
+      "Anhydrous ammonia and ammonia in aqueous solution are separate lines. Do not add them to each other, to urea, to phosphoric acid, to sulfur, or to sulfuric acid. Anhydrous ammonia is not aqueous ammonia. Urea, whether or not in aqueous solution, is not ammonia. The heading 2814 is not stored. Customs kilograms are not contained nitrogen. The Pink Sheet has no ammonia series. The urea quote is linked to urea, not to either ammonia line.",
       "Maize, groundnuts, cane or beet sugar, and natural rubber are separate lines. Do not add them to rice, sesame, or each other. World, EU, and US sugar quotes are alternative benchmarks. TSR20 and RSS3 are alternative rubber benchmarks.",
       "Crude petroleum, coal, iron ore, copper ore, and copper cathodes are separate lines. Do not add crude to coal, or copper ore to copper cathodes. Brent and Dubai are alternative crude benchmarks. The copper quote is refined metal, not ore, not unrefined copper and copper anodes, and not copper waste and scrap. Iron ore is dollars per dry metric ton.",
       "Unwrought gold, semi-manufactured gold, unwrought platinum, semi-manufactured platinum, and unwrought silver are separate lines. Do not add them to each other or to copper. Gold, platinum, and silver quotes are US dollars per troy ounce and are not added together. The gold quote is linked to unwrought gold, not semi-manufactured gold.",

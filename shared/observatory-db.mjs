@@ -181,7 +181,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "Urea, whether or not in aqueous solution. Not the other nitrogenous fertilizers in heading 3102, and not an NPK mixture. Not anhydrous ammonia (281410) and not ammonia in aqueous solution (281420).",
+    note: "Urea, whether or not in aqueous solution. Not the other nitrogenous fertilizers in heading 3102, and not NPK fertilizers (310520). Not anhydrous ammonia (281410) and not ammonia in aqueous solution (281420).",
   },
   {
     hsCode: "310311",
@@ -197,7 +197,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "Potassium chloride. Not potassium sulphate (310430) and not an NPK mixture.",
+    note: "Potassium chloride. Not potassium sulphate (310430) and not NPK fertilizers (310520).",
   },
   {
     hsCode: "310530",
@@ -205,7 +205,7 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "DAP. Not phosphoric acid (280920), not monoammonium phosphate and mixtures of MAP with DAP (310540), and not triple superphosphate (310311). Do not add this line to 310540.",
+    note: "DAP. Not phosphoric acid (280920), not monoammonium phosphate and mixtures of MAP with DAP (310540), not NPK fertilizers (310520), and not triple superphosphate (310311). Do not add this line to 310540 or 310520.",
   },
   {
     hsCode: "280920",
@@ -253,7 +253,15 @@ export const PRODUCTS = [
     category: "Fertilizers",
     parentHs: null,
     level: "subheading",
-    note: "Ammonium dihydrogenorthophosphate (monoammonium phosphate) and mixtures thereof with diammonium phosphate. One customs line covers MAP and those mixtures, so it is not pure MAP. Not diammonium phosphate alone (310530), not phosphoric acid and polyphosphoric acids (280920), not anhydrous ammonia (281410), not ammonia in aqueous solution (281420), not urea (310210), not phosphate rock (2510), not triple superphosphate (310311), not sulfur (250300), and not sulfuric acid or oleum (280700). NPK mixtures (310520) are not stored. The heading 3105 is not stored. Customs kilograms are not contained phosphorus pentoxide and are not contained nitrogen. The Pink Sheet has no monoammonium-phosphate series. The DAP quote is linked to 310530, not to this line. Do not add this line to DAP, phosphoric acid, or either ammonia line. An export statement is not the partner's import statement.",
+    note: "Ammonium dihydrogenorthophosphate (monoammonium phosphate) and mixtures thereof with diammonium phosphate. One customs line covers MAP and those mixtures, so it is not pure MAP. Not diammonium phosphate alone (310530), not NPK fertilizers (310520), not phosphoric acid and polyphosphoric acids (280920), not anhydrous ammonia (281410), not ammonia in aqueous solution (281420), not urea (310210), not phosphate rock (2510), not triple superphosphate (310311), not sulfur (250300), and not sulfuric acid or oleum (280700). NP fertilizers (310551 and 310559), phosphorus-potassium fertilizers (310560), other fertilizers (310590), and goods of heading 3105 in tablets or packages of a gross weight not exceeding 10 kg (310510) are not stored. The heading 3105 is not stored. Customs kilograms are not contained phosphorus pentoxide and are not contained nitrogen. The Pink Sheet has no monoammonium-phosphate series. The DAP quote is linked to 310530, not to this line. Do not add this line to DAP, NPK, phosphoric acid, or either ammonia line. An export statement is not the partner's import statement.",
+  },
+  {
+    hsCode: "310520",
+    name: "NPK fertilizers",
+    category: "Fertilizers",
+    parentHs: null,
+    level: "subheading",
+    note: "Mineral or chemical fertilizers containing the three fertilizing elements nitrogen, phosphorus, and potassium. Not diammonium phosphate (310530), not monoammonium phosphate and mixtures of MAP with DAP (310540), not urea (310210), not potassium chloride (310420), not triple superphosphate (310311), not phosphate rock (2510), not phosphoric acid and polyphosphoric acids (280920), not anhydrous ammonia (281410), and not ammonia in aqueous solution (281420). NP fertilizers (310551 and 310559), phosphorus-potassium fertilizers (310560), other fertilizers (310590), and goods of heading 3105 in tablets or packages of a gross weight not exceeding 10 kg (310510) are not stored. The heading 3105 is not stored. Customs kilograms are not contained nitrogen, contained phosphorus pentoxide, or contained potassium oxide. The Pink Sheet has no NPK series. The DAP quote is linked to 310530, the urea quote to 310210, and the potassium chloride quote to 310420, not to this line. Do not add this line to MAP, DAP, urea, or potash. An export statement is not the partner's import statement.",
   },
   {
     hsCode: "1005",
@@ -1074,7 +1082,7 @@ export const PRICE_SERIES = [
     header: "DAP",
     relatedHs: "310530",
     category: "Fertilizers",
-    note: "Diammonium phosphate, spot, f.o.b. US Gulf. Not the unit value of HS 310530. Not phosphoric acid (280920). Not a price for monoammonium phosphate and mixtures of MAP with DAP (310540). Not additive with TSP, phosphate rock, urea, or potassium chloride.",
+    note: "Diammonium phosphate, spot, f.o.b. US Gulf. Not the unit value of HS 310530. Not phosphoric acid (280920). Not a price for monoammonium phosphate and mixtures of MAP with DAP (310540). Not a price for NPK fertilizers (310520). Not additive with TSP, phosphate rock, urea, or potassium chloride.",
   },
   {
     code: "tsp",
@@ -1092,7 +1100,7 @@ export const PRICE_SERIES = [
     header: "Urea",
     relatedHs: "310210",
     category: "Fertilizers",
-    note: "Urea prill, spot f.o.b. Middle East from March 2022; previously f.o.b. Black Sea. Not the unit value of HS 310210. Not a price for anhydrous ammonia (281410) or ammonia in aqueous solution (281420).",
+    note: "Urea prill, spot f.o.b. Middle East from March 2022; previously f.o.b. Black Sea. Not the unit value of HS 310210. Not a price for anhydrous ammonia (281410), ammonia in aqueous solution (281420), or NPK fertilizers (310520).",
   },
   {
     code: "potassium-chloride",
@@ -1101,7 +1109,7 @@ export const PRICE_SERIES = [
     header: "Potassium chloride **",
     relatedHs: "310420",
     category: "Fertilizers",
-    note: "Muriate of potash. Brazil CFR granular spot from January 2020; previously f.o.b. Vancouver. The Pink Sheet marks the column with a footnote. Not the unit value of HS 310420.",
+    note: "Muriate of potash. Brazil CFR granular spot from January 2020; previously f.o.b. Vancouver. The Pink Sheet marks the column with a footnote. Not the unit value of HS 310420. Not a price for NPK fertilizers (310520).",
   },
   {
     code: "maize",
@@ -1685,7 +1693,8 @@ export function observatoryStatus(db) {
       "HS 080132 is shelled cashew and is not part of 080131. Cocoa paste, butter, and powder are not part of cocoa beans.",
       "Phosphate rock, urea, triple superphosphate, potassium chloride, diammonium phosphate, monoammonium phosphate, and phosphoric acid are separate fertilizer lines. Do not add them. The phosphoric-acid line includes polyphosphoric acids, so it is not pure phosphoric acid. Diphosphorus pentaoxide and the heading 2809 are not stored. Customs kilograms are not contained phosphorus pentoxide. The Pink Sheet has no phosphoric-acid series. The phosphate-rock, DAP, and TSP quotes are not a phosphoric-acid price.",
       "Anhydrous ammonia and ammonia in aqueous solution are separate lines. Do not add them to each other, to urea, to phosphoric acid, to sulfur, to sulfuric acid, or to monoammonium phosphate. Anhydrous ammonia is not aqueous ammonia. Urea, whether or not in aqueous solution, is not ammonia. The heading 2814 is not stored. Customs kilograms are not contained nitrogen. The Pink Sheet has no ammonia series. The urea quote is linked to urea, not to either ammonia line.",
-      "Monoammonium phosphate and mixtures of monoammonium phosphate with diammonium phosphate are one customs line. Do not add that line to diammonium phosphate, phosphoric acid, anhydrous ammonia, aqueous ammonia, urea, phosphate rock, triple superphosphate, sulfur, or sulfuric acid. The line is not pure MAP. NPK mixtures and the heading 3105 are not stored. Customs kilograms are not contained phosphorus pentoxide or contained nitrogen. The Pink Sheet has no monoammonium-phosphate series. The DAP quote is linked to diammonium phosphate, not to this line.",
+      "Monoammonium phosphate and mixtures of monoammonium phosphate with diammonium phosphate are one customs line. Do not add that line to diammonium phosphate, NPK fertilizers, phosphoric acid, anhydrous ammonia, aqueous ammonia, urea, phosphate rock, triple superphosphate, sulfur, or sulfuric acid. The line is not pure MAP. NP fertilizers, phosphorus-potassium fertilizers, other fertilizers, tablets and small packages of heading 3105, and the heading 3105 itself are not stored. Customs kilograms are not contained phosphorus pentoxide or contained nitrogen. The Pink Sheet has no monoammonium-phosphate series. The DAP quote is linked to diammonium phosphate, not to this line.",
+      "NPK fertilizers containing nitrogen, phosphorus, and potassium are a separate line. Do not add that line to monoammonium phosphate, diammonium phosphate, urea, potassium chloride, triple superphosphate, phosphate rock, phosphoric acid, anhydrous ammonia, or aqueous ammonia. The line is not MAP and not DAP. NP fertilizers, phosphorus-potassium fertilizers, other fertilizers, and the heading 3105 are not stored. Customs kilograms are not contained nitrogen, contained phosphorus pentoxide, or contained potassium oxide. The Pink Sheet has no NPK series. The DAP, urea, and potassium chloride quotes are not this line's price.",
       "Maize, groundnuts, cane or beet sugar, and natural rubber are separate lines. Do not add them to rice, sesame, or each other. World, EU, and US sugar quotes are alternative benchmarks. TSR20 and RSS3 are alternative rubber benchmarks.",
       "Crude petroleum, coal, iron ore, copper ore, and copper cathodes are separate lines. Do not add crude to coal, or copper ore to copper cathodes. Brent and Dubai are alternative crude benchmarks. The copper quote is refined metal, not ore, not unrefined copper and copper anodes, and not copper waste and scrap. Iron ore is dollars per dry metric ton.",
       "Unwrought gold, semi-manufactured gold, unwrought platinum, semi-manufactured platinum, and unwrought silver are separate lines. Do not add them to each other or to copper. Gold, platinum, and silver quotes are US dollars per troy ounce and are not added together. The gold quote is linked to unwrought gold, not semi-manufactured gold.",

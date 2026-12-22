@@ -3690,12 +3690,12 @@ assert.equal(groundnutCount.get("2305:2023"), 11);
 assert.equal(groundnutCount.get("2305:2024"), 7);
 assert.equal(groundnutCount.get("2305:2025"), 5);
 
-for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790", "151311", "151319", "151321", "151329", "150810", "150890", "2305", "020130", "020230", "020712", "020714", "020410", "020421", "020442", "020450", "230120", "150420", "150410", "030616", "030617", "160521", "160529", "151211", "151219", "271012", "271019", "1101", "740400", "740200", "010229", "010410", "010420", "280920", "250300", "280700", "281410", "281420", "310540", "310520", "310551", "310559", "310560", "310590", "310221", "310230", "310430", "090411", "090412", "090510", "090520"]) {
+for (const code of ["710210", "710221", "710231", "710239", "2504", "2614", "261510", "261590", "240110", "240120", "150790", "151311", "151319", "151321", "151329", "150810", "150890", "2305", "020130", "020230", "020712", "020714", "020410", "020421", "020442", "020450", "230120", "150420", "150410", "030616", "030617", "160521", "160529", "151211", "151219", "271012", "271019", "1101", "740400", "740200", "010229", "010410", "010420", "280920", "250300", "280700", "281410", "281420", "310540", "310520", "310551", "310559", "310560", "310590", "310221", "310230", "310430", "090411", "090412", "090510", "090520", "090611", "090619", "090620", "090710", "090720"]) {
   const quote = queryPrices(db, { hsCode: code, from: "2015-01", to: "2026-10", page: 1, perPage: 5 });
   assert.equal(quote.total, 0, code);
 }
 
-for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190", "1513", "0201", "0202", "0207", "020120", "020220", "020610", "020711", "020713", "160232", "160250", "0204", "010221", "010231", "010239", "0102", "0104", "020422", "020423", "020430", "020441", "020443", "2301", "230110", "1504", "150430", "0306", "1605", "030635", "030636", "030695", "1512", "151221", "151229", "2710", "271020", "1102", "1103", "1901", "110100", "7404", "740312", "7402", "740313", "740319", "2809", "280910", "2503", "2807", "280200", "2814", "3105", "310510", "3102", "3104", "3101", "310229", "310240", "310250", "310260", "310280", "310290", "310319", "310390", "310490", "0904", "0905", "090421", "090422"]) {
+for (const code of ["720260", "750110", "750220", "800120", "790112", "790120", "780191", "780199", "710229", "710421", "710429", "710510", "3801", "2823", "320611", "8108", "240130", "2402", "2403", "1508", "1507", "120110", "120190", "1513", "0201", "0202", "0207", "020120", "020220", "020610", "020711", "020713", "160232", "160250", "0204", "010221", "010231", "010239", "0102", "0104", "020422", "020423", "020430", "020441", "020443", "2301", "230110", "1504", "150430", "0306", "1605", "030635", "030636", "030695", "1512", "151221", "151229", "2710", "271020", "1102", "1103", "1901", "110100", "7404", "740312", "7402", "740313", "740319", "2809", "280910", "2503", "2807", "280200", "2814", "3105", "310510", "3102", "3104", "3101", "310229", "310240", "310250", "310260", "310280", "310290", "310319", "310390", "310490", "0904", "0905", "090421", "090422", "0906", "0907"]) {
   const product = db.prepare("SELECT hs_code FROM products WHERE hs_code = ?").get(code);
   assert.equal(product, undefined, code);
 }
@@ -11663,6 +11663,344 @@ assert.equal(indiaUgandaVanilla.rows[0].netWeightKg, 38543);
 assert.notEqual(ugandaIndiaVanilla.rows[0].valueUsd, indiaUgandaVanilla.rows[0].valueUsd);
 assert.notEqual(ugandaIndiaVanilla.rows[0].netWeightKg, indiaUgandaVanilla.rows[0].netWeightKg);
 
+const cinnamonCounts = db.prepare(`
+  SELECT hs_code, year, COUNT(*) AS n
+  FROM trade_flows
+  WHERE hs_code IN ('090611', '090619', '090620', '090710', '090720')
+  GROUP BY hs_code, year
+`).all();
+const cinnamonByYear = new Map(cinnamonCounts.map((row) => [`${row.hs_code}:${row.year}`, row.n]));
+assert.equal(cinnamonByYear.get("090611:2023"), 191);
+assert.equal(cinnamonByYear.get("090611:2024"), 152);
+assert.equal(cinnamonByYear.get("090611:2025"), 148);
+assert.equal(cinnamonByYear.get("090619:2023"), 153);
+assert.equal(cinnamonByYear.get("090619:2024"), 121);
+assert.equal(cinnamonByYear.get("090619:2025"), 113);
+assert.equal(cinnamonByYear.get("090620:2023"), 168);
+assert.equal(cinnamonByYear.get("090620:2024"), 158);
+assert.equal(cinnamonByYear.get("090620:2025"), 138);
+assert.equal(cinnamonByYear.get("090710:2023"), 291);
+assert.equal(cinnamonByYear.get("090710:2024"), 244);
+assert.equal(cinnamonByYear.get("090710:2025"), 221);
+assert.equal(cinnamonByYear.get("090720:2023"), 104);
+assert.equal(cinnamonByYear.get("090720:2024"), 95);
+assert.equal(cinnamonByYear.get("090720:2025"), 79);
+assert.equal(db.prepare("SELECT hs_code FROM products WHERE hs_code = '0906'").get(), undefined);
+assert.equal(db.prepare("SELECT hs_code FROM products WHERE hs_code = '0907'").get(), undefined);
+
+const madagascarVietnamCinnamon = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "VNM",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+const vietnamMadagascarCinnamon = queryTrade(db, {
+  reporterIso3: "VNM",
+  partnerIso3: "MDG",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarVietnamCinnamon2023 = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "VNM",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarVietnamCinnamon2025 = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "VNM",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarVietnamCrushedCinnamon = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "VNM",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090620"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(madagascarVietnamCinnamon.rows[0].product, "Cinnamon (Cinnamomum zeylanicum Blume), neither crushed nor ground");
+assert.equal(madagascarVietnamCinnamon.rows[0].category, "Food & agriculture");
+assert.equal(madagascarVietnamCinnamon.rows[0].hsCode, "090611");
+assert.equal(madagascarVietnamCinnamon.rows[0].valueUsd, 417648.502);
+assert.equal(madagascarVietnamCinnamon.rows[0].netWeightKg, 236000);
+assert.equal(vietnamMadagascarCinnamon.total, 0);
+assert.equal(madagascarVietnamCinnamon2023.rows[0].valueUsd, 163399.601);
+assert.notEqual(madagascarVietnamCinnamon.rows[0].valueUsd, madagascarVietnamCinnamon2023.rows[0].valueUsd);
+assert.equal(madagascarVietnamCinnamon2025.rows[0].valueUsd, 342133.065);
+assert.notEqual(madagascarVietnamCinnamon.rows[0].valueUsd, madagascarVietnamCinnamon2025.rows[0].valueUsd);
+assert.equal(madagascarVietnamCrushedCinnamon.rows[0].valueUsd, 29887.626);
+assert.notEqual(madagascarVietnamCinnamon.rows[0].valueUsd, madagascarVietnamCrushedCinnamon.rows[0].valueUsd);
+
+const sriLankaSouthAfricaCinnamon = queryTrade(db, {
+  reporterIso3: "LKA",
+  partnerIso3: "ZAF",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+const southAfricaSriLankaCinnamon = queryTrade(db, {
+  reporterIso3: "ZAF",
+  partnerIso3: "LKA",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(sriLankaSouthAfricaCinnamon.rows[0].valueUsd, 97626.841);
+assert.equal(sriLankaSouthAfricaCinnamon.rows[0].netWeightKg, 7434);
+assert.equal(southAfricaSriLankaCinnamon.rows[0].valueUsd, 94993.483);
+assert.equal(southAfricaSriLankaCinnamon.rows[0].netWeightKg, 7287.5);
+assert.notEqual(sriLankaSouthAfricaCinnamon.rows[0].valueUsd, southAfricaSriLankaCinnamon.rows[0].valueUsd);
+
+const chinaMoroccoCassia = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "MAR",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090619"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoChinaCassia = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "CHN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090619"],
+  page: 1,
+  perPage: 5,
+});
+const moroccoChinaTrueCinnamon = queryTrade(db, {
+  reporterIso3: "MAR",
+  partnerIso3: "CHN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090611"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(chinaMoroccoCassia.rows[0].product, "Other cinnamon and cinnamon-tree flowers, neither crushed nor ground");
+assert.equal(chinaMoroccoCassia.rows[0].valueUsd, 4464149);
+assert.equal(chinaMoroccoCassia.rows[0].netWeightKg, 1988285);
+assert.equal(moroccoChinaCassia.rows[0].valueUsd, 598005.293);
+assert.equal(moroccoChinaCassia.rows[0].netWeightKg, 242090);
+assert.notEqual(chinaMoroccoCassia.rows[0].valueUsd, moroccoChinaCassia.rows[0].valueUsd);
+assert.equal(moroccoChinaTrueCinnamon.rows[0].valueUsd, 3538625.078);
+assert.notEqual(moroccoChinaCassia.rows[0].valueUsd, moroccoChinaTrueCinnamon.rows[0].valueUsd);
+
+const egyptChinaCassia = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "CHN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090619"],
+  page: 1,
+  perPage: 5,
+});
+const chinaEgyptCassia = queryTrade(db, {
+  reporterIso3: "CHN",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090619"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptChinaCassia.rows[0].valueUsd, 2374599.931);
+assert.equal(egyptChinaCassia.rows[0].quantity, null);
+assert.equal(egyptChinaCassia.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(chinaEgyptCassia.rows[0].valueUsd, 2954992);
+assert.notEqual(egyptChinaCassia.rows[0].valueUsd, chinaEgyptCassia.rows[0].valueUsd);
+
+const southAfricaIndiaCrushedCinnamon = queryTrade(db, {
+  reporterIso3: "ZAF",
+  partnerIso3: "IND",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090620"],
+  page: 1,
+  perPage: 5,
+});
+const indiaSouthAfricaCrushedCinnamon = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "ZAF",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090620"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(southAfricaIndiaCrushedCinnamon.rows[0].product, "Cinnamon and cinnamon-tree flowers, crushed or ground");
+assert.equal(southAfricaIndiaCrushedCinnamon.rows[0].valueUsd, 709877.255);
+assert.equal(southAfricaIndiaCrushedCinnamon.rows[0].quantity, 226618.47);
+assert.equal(indiaSouthAfricaCrushedCinnamon.rows[0].valueUsd, 661391.511);
+assert.equal(indiaSouthAfricaCrushedCinnamon.rows[0].netWeightKg, 222450);
+assert.notEqual(southAfricaIndiaCrushedCinnamon.rows[0].valueUsd, indiaSouthAfricaCrushedCinnamon.rows[0].valueUsd);
+assert.notEqual(southAfricaIndiaCrushedCinnamon.rows[0].netWeightKg, indiaSouthAfricaCrushedCinnamon.rows[0].netWeightKg);
+
+const madagascarIndiaCloves = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const indiaMadagascarCloves = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "MDG",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarIndiaCloves2023 = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2023,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarIndiaCloves2025 = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2025,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const madagascarIndiaCrushedCloves = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090720"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(madagascarIndiaCloves.rows[0].product, "Cloves, neither crushed nor ground");
+assert.equal(madagascarIndiaCloves.rows[0].hsCode, "090710");
+assert.equal(madagascarIndiaCloves.rows[0].valueUsd, 85759289.87);
+assert.equal(madagascarIndiaCloves.rows[0].netWeightKg, 14619300);
+assert.equal(indiaMadagascarCloves.rows[0].valueUsd, 112744070.216);
+assert.equal(indiaMadagascarCloves.rows[0].netWeightKg, 15791648);
+assert.notEqual(madagascarIndiaCloves.rows[0].valueUsd, indiaMadagascarCloves.rows[0].valueUsd);
+assert.equal(madagascarIndiaCloves2023.rows[0].valueUsd, 75153453.096);
+assert.equal(madagascarIndiaCloves2023.rows[0].quantity, 13905666.2);
+assert.equal(madagascarIndiaCloves2023.rows[0].netWeightKg, 13940216.2);
+assert.notEqual(madagascarIndiaCloves2023.rows[0].quantity, madagascarIndiaCloves2023.rows[0].netWeightKg);
+assert.notEqual(madagascarIndiaCloves.rows[0].valueUsd, madagascarIndiaCloves2023.rows[0].valueUsd);
+assert.equal(madagascarIndiaCloves2025.rows[0].valueUsd, 76342430.792);
+assert.notEqual(madagascarIndiaCloves.rows[0].valueUsd, madagascarIndiaCloves2025.rows[0].valueUsd);
+assert.equal(madagascarIndiaCrushedCloves.total, 0);
+
+const madagascarIndonesiaCloves = queryTrade(db, {
+  reporterIso3: "MDG",
+  partnerIso3: "IDN",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const indonesiaMadagascarCloves = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "MDG",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(madagascarIndonesiaCloves.rows[0].valueUsd, 20127963.659);
+assert.equal(madagascarIndonesiaCloves.rows[0].netWeightKg, 2525000);
+assert.equal(indonesiaMadagascarCloves.rows[0].valueUsd, 42897077);
+assert.equal(indonesiaMadagascarCloves.rows[0].netWeightKg, 4848776);
+assert.notEqual(madagascarIndonesiaCloves.rows[0].valueUsd, indonesiaMadagascarCloves.rows[0].valueUsd);
+
+const tanzaniaIndiaCloves = queryTrade(db, {
+  reporterIso3: "TZA",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const indiaTanzaniaCloves = queryTrade(db, {
+  reporterIso3: "IND",
+  partnerIso3: "TZA",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const tanzaniaIndiaCrushedCloves = queryTrade(db, {
+  reporterIso3: "TZA",
+  partnerIso3: "IND",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090720"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(tanzaniaIndiaCloves.rows[0].valueUsd, 6808153.506);
+assert.equal(tanzaniaIndiaCloves.rows[0].netWeightKg, 1493250);
+assert.equal(indiaTanzaniaCloves.rows[0].valueUsd, 10340610.463);
+assert.notEqual(tanzaniaIndiaCloves.rows[0].valueUsd, indiaTanzaniaCloves.rows[0].valueUsd);
+assert.equal(tanzaniaIndiaCrushedCloves.rows[0].product, "Cloves, crushed or ground");
+assert.equal(tanzaniaIndiaCrushedCloves.rows[0].valueUsd, 257500);
+assert.notEqual(tanzaniaIndiaCloves.rows[0].valueUsd, tanzaniaIndiaCrushedCloves.rows[0].valueUsd);
+
+const egyptIndonesiaCloves = queryTrade(db, {
+  reporterIso3: "EGY",
+  partnerIso3: "IDN",
+  flow: "import",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+const indonesiaEgyptCloves = queryTrade(db, {
+  reporterIso3: "IDN",
+  partnerIso3: "EGY",
+  flow: "export",
+  year: 2024,
+  hsCodes: ["090710"],
+  page: 1,
+  perPage: 5,
+});
+assert.equal(egyptIndonesiaCloves.rows[0].valueUsd, 2864509.526);
+assert.equal(egyptIndonesiaCloves.rows[0].quantity, null);
+assert.equal(egyptIndonesiaCloves.rows[0].quantityStatus, "estimated_omitted");
+assert.equal(indonesiaEgyptCloves.rows[0].valueUsd, 4113136.47);
+assert.equal(indonesiaEgyptCloves.rows[0].netWeightKg, 910866.652);
+assert.notEqual(egyptIndonesiaCloves.rows[0].valueUsd, indonesiaEgyptCloves.rows[0].valueUsd);
+
 db.close();
 
 console.log("observatory tests passed", {
@@ -11825,4 +12163,15 @@ console.log("observatory tests passed", {
   indonesiaMadagascarVanillaUsd: indonesiaMadagascarVanilla.rows[0].valueUsd,
   madagascarJapanVanillaUsd: madagascarJapanVanilla.rows[0].valueUsd,
   ugandaIndiaVanillaUsd: ugandaIndiaVanilla.rows[0].valueUsd,
+  madagascarVietnamCinnamonUsd: madagascarVietnamCinnamon.rows[0].valueUsd,
+  sriLankaSouthAfricaCinnamonUsd: sriLankaSouthAfricaCinnamon.rows[0].valueUsd,
+  chinaMoroccoCassiaUsd: chinaMoroccoCassia.rows[0].valueUsd,
+  moroccoChinaCassiaUsd: moroccoChinaCassia.rows[0].valueUsd,
+  egyptChinaCassiaUsd: egyptChinaCassia.rows[0].valueUsd,
+  southAfricaIndiaCrushedCinnamonUsd: southAfricaIndiaCrushedCinnamon.rows[0].valueUsd,
+  madagascarIndiaClovesUsd: madagascarIndiaCloves.rows[0].valueUsd,
+  indiaMadagascarClovesUsd: indiaMadagascarCloves.rows[0].valueUsd,
+  madagascarIndonesiaClovesUsd: madagascarIndonesiaCloves.rows[0].valueUsd,
+  tanzaniaIndiaClovesUsd: tanzaniaIndiaCloves.rows[0].valueUsd,
+  egyptIndonesiaClovesUsd: egyptIndonesiaCloves.rows[0].valueUsd,
 });

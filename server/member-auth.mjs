@@ -3,8 +3,10 @@ import { promisify } from "node:util";
 
 const scrypt = promisify(scryptCb);
 const SESSION_COOKIE = "axa_session";
+const OAUTH_COOKIE = "axa_oauth";
 const SESSION_DAYS = 30;
 const VERIFY_HOURS = 24;
+const OAUTH_MINUTES = 10;
 
 function sessionSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
@@ -77,23 +79,73 @@ export function parseCookies(req) {
   );
 }
 
-function cookieFlags(req) {
+function cookieSecure(req) {
   const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
-  const secure = proto === "https" || Boolean(process.env.VERCEL);
-  return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 24 * 60 * 60}${secure ? "; Secure" : ""}`;
+  return proto === "https" || Boolean(process.env.VERCEL);
+}
+
+function cookieFlags(req, maxAge) {
+  return `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${cookieSecure(req) ? "; Secure" : ""}`;
+}
+
+export function appendCookie(res, cookie) {
+  const current = res.getHeader("set-cookie");
+  if (!current) res.setHeader("set-cookie", cookie);
+  else if (Array.isArray(current)) res.setHeader("set-cookie", [...current, cookie]);
+  else res.setHeader("set-cookie", [current, cookie]);
 }
 
 export function setSessionCookie(req, res, sessionId) {
-  res.setHeader("set-cookie", `${SESSION_COOKIE}=${encodeURIComponent(encodeSessionCookie(sessionId))}; ${cookieFlags(req)}`);
+  appendCookie(
+    res,
+    `${SESSION_COOKIE}=${encodeURIComponent(encodeSessionCookie(sessionId))}; ${cookieFlags(req, SESSION_DAYS * 24 * 60 * 60)}`,
+  );
 }
 
 export function clearSessionCookie(req, res) {
-  const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
-  const secure = proto === "https" || Boolean(process.env.VERCEL);
-  res.setHeader(
-    "set-cookie",
-    `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? "; Secure" : ""}`,
-  );
+  appendCookie(res, `${SESSION_COOKIE}=; ${cookieFlags(req, 0)}`);
+}
+
+export function createOauthState(provider, nextPath = "/dashboard") {
+  const nonce = randomBytes(16).toString("hex");
+  const exp = Date.now() + OAUTH_MINUTES * 60 * 1000;
+  const next = encodeURIComponent(String(nextPath || "/dashboard").slice(0, 180));
+  const payload = `${provider}.${nonce}.${exp}.${next}`;
+  return `${payload}.${sign(payload)}`;
+}
+
+export function readOauthState(raw) {
+  const value = String(raw || "");
+  const parts = value.split(".");
+  if (parts.length < 5) return null;
+  const mac = parts.pop();
+  const payload = parts.join(".");
+  const expected = sign(payload);
+  const left = Buffer.from(mac);
+  const right = Buffer.from(expected);
+  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
+  const [provider, nonce, exp, next] = parts;
+  if (!provider || !nonce || Date.now() > Number(exp)) return null;
+  let nextPath = "/dashboard";
+  try {
+    nextPath = decodeURIComponent(next || "/dashboard");
+  } catch {
+    nextPath = "/dashboard";
+  }
+  if (!nextPath.startsWith("/") || nextPath.startsWith("//")) nextPath = "/dashboard";
+  return { provider, nonce, nextPath, raw: value };
+}
+
+export function setOauthCookie(req, res, state) {
+  appendCookie(res, `${OAUTH_COOKIE}=${encodeURIComponent(state)}; ${cookieFlags(req, OAUTH_MINUTES * 60)}`);
+}
+
+export function clearOauthCookie(req, res) {
+  appendCookie(res, `${OAUTH_COOKIE}=; ${cookieFlags(req, 0)}`);
+}
+
+export function readOauthCookie(req) {
+  return parseCookies(req)[OAUTH_COOKIE] || "";
 }
 
 export function readSessionId(req) {

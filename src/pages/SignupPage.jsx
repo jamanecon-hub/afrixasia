@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { categories, market, wdi } from "../../shared/reference.mjs";
 import { Footer, Header, Wordmark } from "../components/Chrome.jsx";
+import { OAuthButtons, TurnstileField, useAuthCapabilities } from "../components/MemberAuthExtras.jsx";
 import { useLanguage } from "../i18n.jsx";
 
 const extraSectors = ["Finance", "Energy", "Minerals", "Infrastructure"];
@@ -21,7 +22,9 @@ const empty = {
 export default function SignupPage() {
   const { t, sector } = useLanguage();
   const navigate = useNavigate();
+  const capabilities = useAuthCapabilities();
   const [form, setForm] = useState(empty);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -37,7 +40,7 @@ export default function SignupPage() {
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, turnstileToken }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || t("Registration was not saved.", "Pendaftaran belum tersimpan.", "L’inscription n’a pas été enregistrée."));
@@ -112,6 +115,7 @@ export default function SignupPage() {
                 {error}
               </div>
             )}
+            <OAuthButtons next="/lengkapi-profil" />
             <datalist id="member-countries">
               {wdi.countries.map((country) => (
                 <option key={country.iso3} value={country.name} />
@@ -181,8 +185,9 @@ export default function SignupPage() {
                 <textarea required minLength={20} maxLength={2000} rows={5} value={form.bio} onChange={(event) => set("bio", event.target.value)} />
               </label>
             </div>
+            <TurnstileField siteKey={capabilities.turnstileSiteKey} onToken={setTurnstileToken} />
             <div className="member-form-nav">
-              <button className="circle-gold-btn" disabled={saving} type="submit">
+              <button className="circle-gold-btn" disabled={saving || (capabilities.turnstileSiteKey && !turnstileToken)} type="submit">
                 {saving ? t("Saving…", "Menyimpan…", "Enregistrement…") : t("Create membership", "Buat membership", "Créer l’adhésion")} ↗
               </button>
             </div>

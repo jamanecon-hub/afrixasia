@@ -19,6 +19,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import CheckInboxPage from "./pages/CheckInboxPage.jsx";
 import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import CompleteProfilePage from "./pages/CompleteProfilePage.jsx";
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
       <Route path="/masuk" element={<LoginPage />} />
       <Route path="/cek-email" element={<CheckInboxPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/lengkapi-profil" element={<CompleteProfilePage />} />
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/kualitas-data" element={<DocsPage mode="quality" />} />
       <Route path="/api-docs" element={<DocsPage mode="api" />} />

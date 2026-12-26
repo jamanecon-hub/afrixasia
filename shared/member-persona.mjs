@@ -119,6 +119,10 @@ function scorePersona(member) {
   return { id: winner, scores, ranked: ranked.map(([id, score]) => ({ id, score })) };
 }
 
+export function memberPersonaId(member) {
+  return scorePersona(member || {}).id;
+}
+
 function countryOf(member) {
   return findCountry(member.country) || null;
 }

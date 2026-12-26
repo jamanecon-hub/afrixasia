@@ -38,6 +38,7 @@ import { sendVerificationEmail, sendWelcomeEmail } from "./welcome-mail.mjs";
 import { clientIp, hitRateLimit, peekCooldown, setCooldown } from "./rate-limit.mjs";
 import { turnstileConfigured, turnstileSiteKey, verifyTurnstile } from "./turnstile.mjs";
 import { notifyCrm } from "./crm-webhook.mjs";
+import { syncLoopsContact, syncLoopsVerified } from "./loops.mjs";
 import { exchangeOauthCode, oauthAuthorizeUrl, oauthConfigured, oauthProviders } from "./oauth.mjs";
 
 function clip(value, max) {
@@ -163,6 +164,25 @@ function notifyCrmOnce(member, event) {
   notifyCrm(member, event);
 }
 
+function notifyLoopsVerifiedOnce(member) {
+  if (!member?.emailVerified) return;
+  if (member.loopsEventSentAt) {
+    syncLoopsContact(member);
+    return;
+  }
+  member.loopsEventSentAt = new Date().toISOString();
+  syncLoopsVerified(member);
+}
+
+function notifyLoopsProfile(member) {
+  if (!member?.emailVerified) return;
+  if (!member.loopsEventSentAt) {
+    notifyLoopsVerifiedOnce(member);
+    return;
+  }
+  syncLoopsContact(member);
+}
+
 function applyProfileFields(member, body) {
   const name = clip(body.name ?? member.name, 120);
   const organization = clip(body.organization ?? member.organization, 160);
@@ -225,6 +245,7 @@ async function finishOauth(req, res, identity) {
   };
   await sendWelcomeOnce(member);
   if (profileComplete(member)) notifyCrmOnce(member, firstVerification ? "member.verified" : "member.oauth");
+  if (profileComplete(member) && firstVerification) notifyLoopsVerifiedOnce(member);
   await saveMember(member);
   await issueSession(req, res, member);
   return member;
@@ -424,6 +445,7 @@ export async function handleMemberRoute(req, res, url, { send, readForm }) {
     member.verifiedAt = member.verifiedAt || new Date().toISOString();
     const welcomeMail = await sendWelcomeOnce(member);
     if (firstVerification) notifyCrmOnce(member, "member.verified");
+    if (firstVerification) notifyLoopsVerifiedOnce(member);
     await saveMember(member);
     await issueSession(req, res, member);
     send(res, 200, {
@@ -528,6 +550,7 @@ export async function handleMemberRoute(req, res, url, { send, readForm }) {
     }
     const firstOnboarding = !member.crmNotifiedAt;
     if (firstOnboarding) notifyCrmOnce(member, member.authProvider && member.authProvider !== "password" ? "member.oauth" : "member.verified");
+    notifyLoopsProfile(member);
     await saveMember(member);
     const observations = (await import("../data/observations.json", { with: { type: "json" } })).default;
     send(res, 200, {

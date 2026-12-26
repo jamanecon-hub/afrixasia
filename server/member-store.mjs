@@ -80,6 +80,7 @@ function memberFromRow(row) {
     oauthSub: row.oauth_sub || profile.oauthSub || "",
     lastVerificationSentAt: profile.lastVerificationSentAt || "",
     crmNotifiedAt: profile.crmNotifiedAt || "",
+    loopsEventSentAt: profile.loopsEventSentAt || "",
     createdAt: row.created_at || profile.createdAt,
     updatedAt: row.updated_at || profile.updatedAt,
   };
@@ -105,6 +106,7 @@ function rowFromMember(member) {
     oauthSub,
     lastVerificationSentAt,
     crmNotifiedAt,
+    loopsEventSentAt,
     ...profile
   } = member;
   const packed = {
@@ -114,6 +116,7 @@ function rowFromMember(member) {
     oauthSub: oauthSub || profile.oauthSub || "",
     lastVerificationSentAt: lastVerificationSentAt || profile.lastVerificationSentAt || "",
     crmNotifiedAt: crmNotifiedAt || profile.crmNotifiedAt || "",
+    loopsEventSentAt: loopsEventSentAt || profile.loopsEventSentAt || "",
   };
   return {
     id: member.id,

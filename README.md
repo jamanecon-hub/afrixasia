@@ -29,6 +29,7 @@ npm run preview
 - Optional Circle listing remains on `/daftar/circle` after verification. Interest, segment, and capabilities can be published; email and phone stay private unless the member opts in.
 - Production member records persist in Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set. Apply `supabase/migrations/001_members.sql` first. Apply `supabase/migrations/002_members_scale.sql` for OAuth columns and durable rate limits; the API still runs if `002` is not applied yet, storing the extra fields in `members.profile`. Local development falls back to `data/member-store.json`.
 - Verification and welcome mail prefer Postmark, then Resend, then Plunk, then SMTP. Reply-to is `jaman@afrixasia.org` unless `MAIL_REPLY` is set.
+- When `LOOPS_API_KEY` is set, newly verified members are upserted into Loops and a `member_verified` event is sent for newsletters and onboarding sequences. Dashboard profile edits re-sync the same contact. Loops failures never block verification or profile saves.
 
 Market figures are historical references, not live orders or inventory. A missing row is not zero demand.
 
@@ -54,6 +55,10 @@ Set these on Vercel (or the production host). Keep secrets out of the repository
 | `TURNSTILE_SITE_KEY` `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on `/daftar`; bypassed when unset |
 | `CRM_WEBHOOK_URL` | Optional webhook after first verification or OAuth onboarding |
 | `CRM_WEBHOOK_SECRET` | Optional HMAC-SHA256 secret for `X-AfriXAsia-Signature` |
+| `LOOPS_API_KEY` | Optional Loops API key. When unset, contact sync is skipped |
+| `LOOPS_USER_GROUP` | Optional Loops user group, default `AfriXAsia Member` |
+| `LOOPS_MAILING_LISTS` | Optional JSON object or comma-separated Loops mailing list IDs to subscribe verified members |
+| `LOOPS_API_URL` | Optional Loops API origin override for local mocks, default `https://app.loops.so` |
 
 OAuth callback URLs:
 

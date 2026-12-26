@@ -35,7 +35,7 @@ function moduleCopy(t, item) {
 }
 
 export default function DashboardPage() {
-  const { t, sector, formatValue, language } = useLanguage();
+  const { t, sector, formatValue } = useLanguage();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const welcome = params.get("welcome") === "1";
@@ -53,6 +53,10 @@ export default function DashboardPage() {
     }
     if (response.status === 403) {
       navigate(`/cek-email?email=${encodeURIComponent(body.email || "")}`);
+      return;
+    }
+    if (response.status === 409 && body.code === "need_profile") {
+      navigate("/lengkapi-profil");
       return;
     }
     if (!response.ok) throw new Error(body.error || "Dashboard unavailable.");
@@ -283,13 +287,61 @@ export default function DashboardPage() {
               </>
             )}
 
+            {dashboard.commodities?.length > 0 && (
+              <>
+                <div className="sectionhead">
+                  <h2>{t("Commodity matches from your bio", "Kecocokan komoditas dari bio Anda", "Correspondances de produits tirées de votre bio")}</h2>
+                </div>
+                <div className="dashboard-countries">
+                  {dashboard.commodities.map((item) => (
+                    <span key={`${item.origin}-${item.target}-${item.product}`}>
+                      <b>{item.product}</b>
+                      <span>
+                        {item.origin} → {item.target} · {item.period}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {dashboard.briefings?.length > 0 && (
+              <>
+                <div className="sectionhead">
+                  <h2>{t("Briefing matches", "Kecocokan briefing", "Correspondances du brief")}</h2>
+                  <span>
+                    {t(
+                      "Headlines are RSS references. Open the source before citing them.",
+                      "Judul adalah referensi RSS. Buka sumber sebelum mengutip.",
+                      "Les titres sont des références RSS. Ouvrez la source avant de les citer.",
+                    )}
+                  </span>
+                </div>
+                <div className="dashboard-evidence">
+                  {dashboard.briefings.map((item) => (
+                    <article key={item.url}>
+                      <span className="eyebrow">
+                        {(item.countries || []).join(" · ") || item.region || item.source}
+                      </span>
+                      <h3>{item.title}</h3>
+                      <a href={item.url} target="_blank" rel="noreferrer">
+                        {item.source} ↗
+                      </a>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+
             <div className="sectionhead">
               <h2>{t("Suggested next actions", "Langkah berikutnya", "Prochaines actions")}</h2>
             </div>
             <ol className="dashboard-actions">
               {dashboard.actions.map((action) => (
                 <li key={action.href}>
-                  <Link to={action.href}>{language === "en" ? action.label : action.label}</Link>
+                  <Link to={action.href}>
+                    {typeof action.label === "string" ? action.label : t(action.label.en, action.label.id, action.label.fr)}
+                  </Link>
                 </li>
               ))}
             </ol>

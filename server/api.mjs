@@ -17,7 +17,7 @@ import { dossier } from "./dossier.mjs";
 import { sendWelcomeEmail } from "./welcome-mail.mjs";
 import { localGoogleProfiles } from "../shared/google-local.mjs";
 import { membershipCardPdf } from "../shared/card-pdf.mjs";
-import { currentMember, handleMemberRoute, publicAccount } from "./member-routes.mjs";
+import { authCapabilities, currentMember, handleMemberRoute, publicAccount } from "./member-routes.mjs";
 import { clearSessionCookie } from "./member-auth.mjs";
 import { deleteMember, deleteSession, findMemberByEmail, listMembers, saveMember } from "./member-store.mjs";
 
@@ -443,13 +443,17 @@ async function route(req, res, url) {
     const email = member?.email || "";
     const provider = member ? (member.authProvider === "google-local" ? "google-local" : "password") : "";
     if (member?.emailVerified) await issueCardToken(member);
+    const capabilities = authCapabilities();
     send(res, 200, {
       email,
       provider,
       identity: email ? identityFor(email, provider) : null,
       google: googleAuthInfo(),
+      providers: capabilities.providers,
+      turnstile: capabilities.turnstile,
       verified: Boolean(member?.emailVerified),
       pendingVerification: Boolean(member && !member.emailVerified),
+      needsProfile: Boolean(member?.emailVerified) && Boolean(publicAccount(member)?.needsProfile),
       member: member
         ? {
             ...member,

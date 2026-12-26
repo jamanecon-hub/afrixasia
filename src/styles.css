@@ -93,6 +93,11 @@
 .dashboard-actions{padding-left:18px;line-height:2}
 .dashboard-editor{margin-top:36px}
 @media (max-width:850px){.dashboard-hero,.dashboard-corridors,.dashboard-modules,.dashboard-evidence{grid-template-columns:1fr}.dashboard-hero{padding:24px}.dashboard-hero h1{font-size:28px}}
+.member-oauth{margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid #e1e4d7}
+.member-oauth-label{margin:0 0 12px;color:#536477;font-size:12px}
+.member-oauth-actions{display:flex;flex-wrap:wrap;gap:10px}
+.member-oauth-or{margin:12px 0 0;color:#7b867b;font-size:11px}
+.member-turnstile{margin:18px 0 0}
 .brand-wordmark{width:272px;height:27px;overflow:visible}
 .brand-wordmark img,.brand-symbol img{mix-blend-mode:normal;position:static;top:auto;left:auto;width:100%;max-width:100%;height:100%;transform:none;object-fit:contain;object-position:left center}
 .brand-symbol{overflow:visible}

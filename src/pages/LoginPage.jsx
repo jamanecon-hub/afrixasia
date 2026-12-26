@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Footer, Header } from "../components/Chrome.jsx";
+import { OAuthButtons } from "../components/MemberAuthExtras.jsx";
 import { useLanguage } from "../i18n.jsx";
 
 export default function LoginPage() {
@@ -11,6 +12,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const oauthError =
+    params.get("oauth") === "failed"
+      ? t("The Google or LinkedIn sign-in did not complete. Try again or use email and password.", "Masuk Google atau LinkedIn belum selesai. Coba lagi atau gunakan email dan kata sandi.", "La connexion Google ou LinkedIn n’a pas abouti. Réessayez ou utilisez l’e-mail et le mot de passe.")
+      : params.get("oauth") === "unconfigured"
+        ? t("That sign-in provider is not configured on this site.", "Penyedia masuk itu belum dikonfigurasi di situs ini.", "Ce fournisseur de connexion n’est pas configuré sur ce site.")
+        : "";
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -33,7 +40,7 @@ export default function LoginPage() {
         return;
       }
       if (!response.ok) throw new Error(body.error || t("Sign-in failed.", "Masuk gagal.", "La connexion a échoué."));
-      navigate("/dashboard");
+      navigate(body.member?.needsProfile ? "/lengkapi-profil" : "/dashboard");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -55,11 +62,12 @@ export default function LoginPage() {
             </p>
           </div>
           <form className="membership-form" onSubmit={onSubmit}>
-            {error && (
+            {(error || oauthError) && (
               <div className="form-error" role="alert">
-                {error}
+                {error || oauthError}
               </div>
             )}
+            <OAuthButtons next="/dashboard" />
             <div className="form-grid">
               <label>
                 {t("Email", "Email", "E-mail")}

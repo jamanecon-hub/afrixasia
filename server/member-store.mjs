@@ -20,7 +20,7 @@ function localStorePath() {
 }
 
 function emptyStore() {
-  return { members: [], tokens: [], sessions: [] };
+  return { members: [], tokens: [], sessions: [], rateLimits: [] };
 }
 
 function readLocal() {
@@ -35,11 +35,12 @@ function readLocal() {
       return seeded;
     }
     const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (Array.isArray(parsed)) return { members: parsed, tokens: [], sessions: [] };
+    if (Array.isArray(parsed)) return { members: parsed, tokens: [], sessions: [], rateLimits: [] };
     return {
       members: Array.isArray(parsed.members) ? parsed.members : [],
       tokens: Array.isArray(parsed.tokens) ? parsed.tokens : [],
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      rateLimits: Array.isArray(parsed.rateLimits) ? parsed.rateLimits : [],
     };
   } catch {
     return emptyStore();
@@ -74,9 +75,18 @@ function memberFromRow(row) {
     publicKey: row.public_key || profile.publicKey || "",
     cardToken: row.card_token || profile.cardToken || "",
     welcomeSentAt: row.welcome_sent_at || "",
+    authProvider: row.auth_provider || profile.authProvider || "",
+    avatarUrl: row.avatar_url || profile.avatarUrl || "",
+    oauthSub: row.oauth_sub || profile.oauthSub || "",
+    lastVerificationSentAt: profile.lastVerificationSentAt || "",
+    crmNotifiedAt: profile.crmNotifiedAt || "",
     createdAt: row.created_at || profile.createdAt,
     updatedAt: row.updated_at || profile.updatedAt,
   };
+}
+
+function missingColumn(error) {
+  return /column|schema cache|Could not find/i.test(String(error?.message || error || ""));
 }
 
 function rowFromMember(member) {
@@ -90,8 +100,21 @@ function rowFromMember(member) {
     corridor,
     bio,
     welcomeSentAt,
+    authProvider,
+    avatarUrl,
+    oauthSub,
+    lastVerificationSentAt,
+    crmNotifiedAt,
     ...profile
   } = member;
+  const packed = {
+    ...profile,
+    authProvider: authProvider || profile.authProvider || "",
+    avatarUrl: avatarUrl || profile.avatarUrl || "",
+    oauthSub: oauthSub || profile.oauthSub || "",
+    lastVerificationSentAt: lastVerificationSentAt || profile.lastVerificationSentAt || "",
+    crmNotifiedAt: crmNotifiedAt || profile.crmNotifiedAt || "",
+  };
   return {
     id: member.id,
     email: member.email,
@@ -110,10 +133,35 @@ function rowFromMember(member) {
     public_key: member.publicKey || null,
     card_token: member.cardToken || null,
     welcome_sent_at: welcomeSentAt || null,
-    profile,
+    auth_provider: packed.authProvider || null,
+    avatar_url: packed.avatarUrl || null,
+    oauth_sub: packed.oauthSub || null,
+    profile: packed,
     created_at: member.createdAt || new Date().toISOString(),
     updated_at: member.updatedAt || new Date().toISOString(),
   };
+}
+
+function legacyRow(row) {
+  const { auth_provider, avatar_url, oauth_sub, ...rest } = row;
+  return rest;
+}
+
+async function writeMemberRow(member, { update }) {
+  const row = rowFromMember(member);
+  try {
+    if (update) {
+      return await sb(`members?id=eq.${encodeURIComponent(member.id)}`, { method: "PATCH", body: row });
+    }
+    return await sb("members", { method: "POST", body: row });
+  } catch (error) {
+    if (!missingColumn(error)) throw error;
+    const fallback = legacyRow(row);
+    if (update) {
+      return await sb(`members?id=eq.${encodeURIComponent(member.id)}`, { method: "PATCH", body: fallback });
+    }
+    return await sb("members", { method: "POST", body: fallback });
+  }
 }
 
 async function sb(pathname, { method = "GET", body, prefer } = {}) {
@@ -184,13 +232,10 @@ export async function saveMember(member) {
   }
   const existing = await findMemberById(next.id);
   if (existing) {
-    const rows = await sb(`members?id=eq.${encodeURIComponent(next.id)}`, {
-      method: "PATCH",
-      body: rowFromMember(next),
-    });
+    const rows = await writeMemberRow(next, { update: true });
     return memberFromRow(rows?.[0]) || next;
   }
-  const rows = await sb("members", { method: "POST", body: rowFromMember(next) });
+  const rows = await writeMemberRow(next, { update: false });
   return memberFromRow(rows?.[0]) || next;
 }
 
@@ -311,6 +356,61 @@ export async function deleteSession(id) {
     return;
   }
   await sb(`member_sessions?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", prefer: "return=minimal" });
+}
+
+export async function readRateLimit(key) {
+  if (!key) return null;
+  if (!supabaseConfigured()) {
+    return readLocal().rateLimits.find((item) => item.key === key) || null;
+  }
+  try {
+    const rows = await sb(`member_rate_limits?key=eq.${encodeURIComponent(key)}&select=*`);
+    const row = rows?.[0];
+    if (!row) return null;
+    return {
+      key: row.key,
+      hits: Array.isArray(row.hits) ? row.hits : [],
+      cooldownUntil: row.cooldown_until ? Date.parse(row.cooldown_until) : 0,
+    };
+  } catch (error) {
+    if (missingColumn(error) || /member_rate_limits|relation|does not exist/i.test(String(error.message || ""))) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function writeRateLimit(bucket) {
+  if (!bucket?.key) return bucket;
+  if (!supabaseConfigured()) {
+    const store = readLocal();
+    store.rateLimits = (store.rateLimits || []).filter((item) => item.key !== bucket.key);
+    store.rateLimits.push({
+      key: bucket.key,
+      hits: bucket.hits || [],
+      cooldownUntil: bucket.cooldownUntil || 0,
+    });
+    writeLocal(store);
+    return bucket;
+  }
+  try {
+    await sb("member_rate_limits?on_conflict=key", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        key: bucket.key,
+        hits: bucket.hits || [],
+        cooldown_until: bucket.cooldownUntil ? new Date(bucket.cooldownUntil).toISOString() : null,
+        updated_at: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    if (missingColumn(error) || /member_rate_limits|relation|does not exist/i.test(String(error.message || ""))) {
+      return bucket;
+    }
+    throw error;
+  }
+  return bucket;
 }
 
 export async function replaceMembers(members) {

@@ -27,6 +27,12 @@ export default function CheckInboxPage() {
         body: JSON.stringify({ email }),
       });
       const body = await response.json();
+      if (response.status === 429) {
+        throw new Error(
+          body.error ||
+            t("Wait 60 seconds before requesting another verification email.", "Tunggu 60 detik sebelum meminta email verifikasi lagi.", "Attendez 60 secondes avant de redemander un e-mail de vérification."),
+        );
+      }
       if (!response.ok) throw new Error(body.error || "Resend failed.");
       setStatus(
         body.mail?.sent

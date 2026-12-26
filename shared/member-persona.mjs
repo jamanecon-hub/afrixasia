@@ -1,4 +1,21 @@
+import brief from "../data/brief.json" with { type: "json" };
 import { findCountry, market, wdi } from "./reference.mjs";
+
+const COMMODITY_ALIASES = {
+  tea: ["tea", "teh"],
+  "cashew nuts": ["cashew", "cashews", "mete", "kacang mete"],
+  rice: ["rice", "beras", "padi"],
+};
+
+export function profileComplete(member) {
+  return (
+    String(member?.name || "").trim().length >= 2 &&
+    String(member?.jobTitle || member?.title || "").trim().length >= 2 &&
+    String(member?.country || "").trim().length >= 2 &&
+    String(member?.sector || member?.category || "").trim().length >= 2 &&
+    String(member?.bio || "").trim().length >= 20
+  );
+}
 
 const PERSONAS = {
   investor: {
@@ -92,7 +109,12 @@ function scorePersona(member) {
   if (/mine|mineral/.test(title)) scores.minerals += 5;
   if (/agri|farm|food/.test(title)) scores.agribusiness += 5;
   if (/infra|logistic|port/.test(title)) scores.infrastructure += 5;
-  const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const ranked = Object.entries(scores).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    if (a[0] === sectorPersona) return -1;
+    if (b[0] === sectorPersona) return 1;
+    return 0;
+  });
   const winner = ranked[0][1] > 0 ? ranked[0][0] : "trade";
   return { id: winner, scores, ranked: ranked.map(([id, score]) => ({ id, score })) };
 }
@@ -159,6 +181,12 @@ function corridorScore(corridor, member, personaId, home) {
     }
   }
   if (product && blob.includes(product)) score += 5;
+  for (const [commodity, aliases] of Object.entries(COMMODITY_ALIASES)) {
+    if (product.includes(commodity) && aliases.some((alias) => blob.includes(alias))) score += 6;
+  }
+  if (home?.region && (findCountry(corridor.origin)?.region === home.region || findCountry(corridor.target)?.region === home.region)) {
+    score += 2;
+  }
   const preferred = PERSONA_CORRIDORS[personaId] || [];
   if (preferred.some(([origin, target, item]) => origin === corridor.origin && target === corridor.target && item === corridor.product)) {
     score += 4;
@@ -198,6 +226,8 @@ function pickCountries(member, personaId, corridors) {
   if (personaId === "advisory") names.push("Singapore", "Indonesia", "Kenya");
   if (personaId === "energy" || personaId === "minerals") names.push("Indonesia", "Nigeria", "South Africa", "India");
   if (personaId === "infrastructure") names.push("Indonesia", "Kenya", "Singapore", "Egypt");
+  if (home?.region === "Africa") names.push("Kenya", "Nigeria", "South Africa", "Senegal");
+  if (home?.region === "Asia") names.push("Indonesia", "India", "Singapore", "Vietnam");
   const unique = [];
   for (const name of names) {
     const country = findCountry(name);
@@ -300,26 +330,80 @@ function modulesFor(personaId, member) {
   return packs[personaId] || packs.trade;
 }
 
-function actionsFor(personaId, countries, corridors) {
+function briefingMatches(member, countries) {
+  const names = new Set(countries.map((item) => item.name.toLowerCase()));
+  const blob = textBlob(member);
+  const news = Array.isArray(brief.news) ? brief.news : [];
+  return news
+    .map((item) => {
+      const countriesHit = (item.countries || []).filter((name) => names.has(String(name).toLowerCase()) || blob.includes(String(name).toLowerCase()));
+      const title = String(item.title || "").toLowerCase();
+      const keywordHit = blob.split(/\s+/).filter((word) => word.length > 4 && title.includes(word)).length;
+      return { item, score: countriesHit.length * 3 + keywordHit };
+    })
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map(({ item }) => ({
+      title: item.title,
+      url: item.url,
+      source: item.source,
+      date: item.date,
+      countries: item.countries || [],
+      region: item.region || "",
+    }));
+}
+
+function commodityMatches(member, corridors) {
+  const blob = textBlob(member);
+  const hits = [];
+  for (const corridor of corridors) {
+    const product = String(corridor.product || "");
+    const aliases = COMMODITY_ALIASES[product.toLowerCase()] || [product.toLowerCase()];
+    if (aliases.some((alias) => blob.includes(alias)) || blob.includes(product.toLowerCase())) {
+      hits.push({ product, origin: corridor.origin, target: corridor.target, period: corridor.period });
+    }
+  }
+  return hits;
+}
+
+function actionsFor(personaId, countries, corridors, member) {
   const country = countries[0]?.name || "a partner economy";
   const corridor = corridors[0];
   const corridorLabel = corridor ? `${corridor.origin} → ${corridor.target} · ${corridor.product}` : "a published corridor";
   const common = [
-    { href: `/negara/${countries[0]?.iso3 || "IDN"}`, label: `Open the ${country} country dossier` },
-    { href: "/daily-brief", label: "Read the current media brief" },
-    { href: "/daftar/circle", label: "Publish an optional Circle listing" },
+    {
+      href: `/negara/${countries[0]?.iso3 || "IDN"}`,
+      label: {
+        en: `Open the ${country} country dossier`,
+        id: `Buka dossier negara ${country}`,
+        fr: `Ouvrir le dossier pays ${country}`,
+      },
+    },
+    {
+      href: "/daily-brief",
+      label: { en: "Read the current media brief", id: "Baca media brief terkini", fr: "Lire le brief média actuel" },
+    },
+    {
+      href: "/daftar/circle",
+      label: { en: "Publish an optional Circle listing", id: "Publikasikan listing Circle opsional", fr: "Publier une fiche Circle facultative" },
+    },
   ];
   const extra = {
-    investor: [{ href: "/open-data", label: "Compare GDP growth on Economic Analysis" }],
-    trade: [{ href: "/koridor", label: `Review ${corridorLabel}` }],
-    agribusiness: [{ href: "/data-pasar", label: "Filter food and agriculture references" }],
-    energy: [{ href: "/metodologi", label: "Read what this snapshot does not measure" }],
-    minerals: [{ href: "/kualitas-data", label: "Check coverage before citing a minerals claim" }],
-    infrastructure: [{ href: "/layanan", label: "See AfriXAsia infrastructure and advisory services" }],
-    advisory: [{ href: "/api-docs", label: "Use the public API in a client note" }],
-    policy: [{ href: "/metodologi", label: "Cite the methodology with any comparison" }],
+    investor: [{ href: "/open-data", label: { en: "Compare GDP growth on Economic Analysis", id: "Bandingkan pertumbuhan PDB di Analisis Ekonomi", fr: "Comparer la croissance du PIB" } }],
+    trade: [{ href: "/koridor", label: { en: `Review ${corridorLabel}`, id: `Tinjau ${corridorLabel}`, fr: `Examiner ${corridorLabel}` } }],
+    agribusiness: [{ href: "/data-pasar", label: { en: "Filter food and agriculture references", id: "Saring referensi pangan dan pertanian", fr: "Filtrer les références alimentaires" } }],
+    energy: [{ href: "/metodologi", label: { en: "Read what this snapshot does not measure", id: "Baca apa yang tidak diukur snapshot ini", fr: "Lire ce que cet instantané ne mesure pas" } }],
+    minerals: [{ href: "/kualitas-data", label: { en: "Check coverage before citing a minerals claim", id: "Periksa cakupan sebelum mengutip klaim mineral", fr: "Vérifier la couverture avant de citer les minerais" } }],
+    infrastructure: [{ href: "/layanan", label: { en: "See AfriXAsia infrastructure and advisory services", id: "Lihat layanan infrastruktur dan advisory AfriXAsia", fr: "Voir les services infrastructure et conseil" } }],
+    advisory: [{ href: "/api-docs", label: { en: "Use the public API in a client note", id: "Pakai API publik dalam catatan klien", fr: "Utiliser l’API publique dans une note client" } }],
+    policy: [{ href: "/metodologi", label: { en: "Cite the methodology with any comparison", id: "Cantumkan metodologi pada setiap perbandingan", fr: "Citer la méthodologie avec toute comparaison" } }],
   };
-  return [...(extra[personaId] || extra.trade), ...common].slice(0, 5);
+  const regionAction =
+    member?.region === "Africa" || findCountry(member?.country)?.region === "Africa"
+      ? [{ href: "/koridor", label: { en: "Trace Asia demand for African supply", id: "Telusuri permintaan Asia untuk pasokan Afrika", fr: "Suivre la demande asiatique pour l’offre africaine" } }]
+      : [{ href: "/koridor", label: { en: "Trace African demand for Asian supply", id: "Telusuri permintaan Afrika untuk pasokan Asia", fr: "Suivre la demande africaine pour l’offre asiatique" } }];
+  return [...(extra[personaId] || extra.trade), ...regionAction, ...common].slice(0, 5);
 }
 
 export function buildMemberDashboard(member, observations = []) {
@@ -371,7 +455,19 @@ export function buildMemberDashboard(member, observations = []) {
     },
     evidence: marketEvidence(member, persona.id, countries),
     modules: modulesFor(persona.id, member),
-    actions: actionsFor(persona.id, countries, corridors),
+    actions: actionsFor(persona.id, countries, corridors, member),
+    briefings: briefingMatches(member, countries),
+    commodities: commodityMatches(member, corridors),
+    match: {
+      persona: persona.id,
+      region: member.region || home?.region || "",
+      sector: member.sector || "",
+      corridor: member.corridor || "",
+      keywords: textBlob(member)
+        .split(/[^a-z0-9]+/)
+        .filter((word) => word.length > 4)
+        .slice(0, 8),
+    },
     note: "Market figures are historical references, not live inventory or orders. A missing row is not zero demand.",
   };
 }

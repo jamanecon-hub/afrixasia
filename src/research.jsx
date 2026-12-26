@@ -112,7 +112,13 @@ export function ResearchProvider({ children }) {
     }
     const next = contextSearch(location.pathname, context);
     const current = `${location.pathname}${location.search}`;
-    if (current !== next) navigate(next, { replace: true });
+    const preserved = new URLSearchParams(location.search);
+    const rewritten = new URLSearchParams(next.split("?")[1] || "");
+    for (const [key, value] of preserved) {
+      if (!FIELDS.includes(key) && key !== "ctx") rewritten.set(key, value);
+    }
+    const combined = `${location.pathname}?${rewritten.toString()}`;
+    if (current !== combined) navigate(combined, { replace: true });
   }, [context, ready, location.pathname]);
 
   const value = useMemo(() => ({ context, setContext }), [context]);

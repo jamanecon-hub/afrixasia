@@ -166,9 +166,8 @@ export default function RegisterPage() {
       .then((response) => response.json())
       .then((body) => {
         if (cancel) return;
-        if (!body.email) {
-          setSession({ email: "" });
-          setForm((current) => (current.name || current.email ? current : withContext(current, contextRef.current)));
+        if (!body.email || !body.verified) {
+          window.location.assign(body.email ? `/cek-email?email=${encodeURIComponent(body.email)}` : "/daftar");
           return;
         }
         setSession(body);
@@ -326,7 +325,7 @@ export default function RegisterPage() {
       setSaving(false);
       return;
     }
-    window.location.assign("/daftar");
+    window.location.assign("/dashboard");
   }
 
   const required = t("Required", "Wajib diisi", "Obligatoire");

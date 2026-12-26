@@ -23,6 +23,10 @@ npm run preview
 - Research filters carried across pages in the URL (`ctx=1`) and session storage
 - World Bank WDI snapshot (2015–2025, 104 economies, 17 indicators) and the 10 October 2026 market reference snapshot
 - Public JSON/CSV endpoints under `/api/*`
-- Circle membership on `/daftar` accepts a local Google sign-in (sample profiles, no Google API and no client secret) or a manual identity form. Interest, segment, and capabilities are stored on the member and shown publicly. Email and phone stay private unless the member opts in.
+- Member sign-up on `/daftar` collects name, email, password, organization, title, country, sector, corridor, and bio. The account stays unverified until the member opens the email link at `/verify-email`. After verification, `/dashboard` shows a desk tailored to that profile, plus the membership card.
+- Returning members sign in at `/masuk`. Sessions use an HTTP-only signed cookie.
+- Optional Circle listing remains on `/daftar/circle` after verification. Interest, segment, and capabilities can be published; email and phone stay private unless the member opts in.
+- Production member records persist in Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set. Apply `supabase/migrations/001_members.sql` first. Local development falls back to `data/member-store.json`.
+- Verification and welcome mail use Resend (`RESEND_API_KEY`) or SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). Set `APP_BASE_URL` and `SESSION_SECRET` on Vercel. Welcome and verification mail reply to `jaman@afrixasia.org` unless `MAIL_REPLY` is set.
 
 Market figures are historical references, not live orders or inventory. A missing row is not zero demand.

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LanguageSelect, useLanguage } from "../i18n.jsx";
 import { contextSearch, registerSearch, useResearch } from "../research.jsx";
@@ -33,6 +34,21 @@ const NAV = [
 export function Header({ active = "" }) {
   const { t } = useLanguage();
   const [context] = useResearch();
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let cancel = false;
+    fetch("/api/session")
+      .then((response) => response.json())
+      .then((body) => {
+        if (!cancel) setSignedIn(Boolean(body.verified));
+      })
+      .catch(() => {
+        if (!cancel) setSignedIn(false);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, []);
   return (
     <header className="site-header">
       <Link className="brand" to={contextSearch("/", context)} aria-label="AfriXAsia Institute">
@@ -46,7 +62,16 @@ export function Header({ active = "" }) {
         ))}
       </nav>
       <LanguageSelect />
-      <Link className="btn primary register-cta" to={registerSearch(context)}>
+      {signedIn ? (
+        <Link className="header-signin" to="/dashboard">
+          {t("Dashboard", "Dashboard", "Tableau de bord")}
+        </Link>
+      ) : (
+        <Link className="header-signin" to="/masuk">
+          {t("Sign in", "Masuk", "Connexion")}
+        </Link>
+      )}
+      <Link className="btn primary register-cta" to={signedIn ? "/dashboard" : registerSearch(context)}>
         AFRIXASIA MEMBER ↗
       </Link>
     </header>
@@ -90,8 +115,12 @@ export function Footer() {
           {t("Privacy & membership", "Privasi & keanggotaan", "Confidentialité & adhésion")}
         </Link>
         <br />
+        <Link to="/dashboard">
+          {t("Member dashboard", "Dashboard anggota", "Tableau de bord membre")}
+        </Link>
+        {" · "}
         <Link to={contextSearch("/daftar", context)}>
-          {t("Manage membership", "Kelola keanggotaan", "Gérer mon adhésion")}
+          {t("Join as a member", "Daftar anggota", "Adhérer")}
         </Link>
         {" · "}
         <a href="https://www.instagram.com/afrixasia/" target="_blank" rel="noreferrer">

@@ -14,6 +14,11 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import ProviderPage from "./pages/ProviderPage.jsx";
 import RegisterPage from "./pages/RegisterPage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
+import SignupPage from "./pages/SignupPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import CheckInboxPage from "./pages/CheckInboxPage.jsx";
+import VerifyEmailPage from "./pages/VerifyEmailPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
 
 export default function App() {
   return (
@@ -30,7 +35,12 @@ export default function App() {
       <Route path="/marketplace" element={<MembershipPage />} />
       <Route path="/penyedia" element={<MembershipPage />} />
       <Route path="/penyedia/:id" element={<ProviderPage />} />
-      <Route path="/daftar" element={<RegisterPage />} />
+      <Route path="/daftar" element={<SignupPage />} />
+      <Route path="/daftar/circle" element={<RegisterPage />} />
+      <Route path="/masuk" element={<LoginPage />} />
+      <Route path="/cek-email" element={<CheckInboxPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/kualitas-data" element={<DocsPage mode="quality" />} />
       <Route path="/api-docs" element={<DocsPage mode="api" />} />
       <Route path="/metodologi" element={<DocsPage mode="method" />} />

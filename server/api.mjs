@@ -1,7 +1,4 @@
 import { randomBytes } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import observations from "../data/observations.json" with { type: "json" };
 import brief from "../data/brief.json" with { type: "json" };
 import catalog from "../data/catalog.json" with { type: "json" };
@@ -20,62 +17,22 @@ import { dossier } from "./dossier.mjs";
 import { sendWelcomeEmail } from "./welcome-mail.mjs";
 import { localGoogleProfiles } from "../shared/google-local.mjs";
 import { membershipCardPdf } from "../shared/card-pdf.mjs";
+import { currentMember, handleMemberRoute, publicAccount } from "./member-routes.mjs";
+import { clearSessionCookie } from "./member-auth.mjs";
+import { deleteMember, deleteSession, findMemberByEmail, listMembers, saveMember } from "./member-store.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const seedMembersPath = path.join(root, "data", "members.json");
-const membersPath = process.env.MEMBERS_FILE
-  ? path.resolve(process.env.MEMBERS_FILE)
-  : process.env.RAILWAY_VOLUME_MOUNT_PATH
-    ? path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH, "members.json")
-    : seedMembersPath;
 const indicatorByCode = new Map(wdi.indicators.map((item) => [item.code, item]));
 const countryByIso3 = new Map(wdi.countries.map((item) => [item.iso3, item]));
 
-function ensureMembersFile() {
-  if (fs.existsSync(membersPath)) return;
-  fs.mkdirSync(path.dirname(membersPath), { recursive: true });
-  if (membersPath !== seedMembersPath && fs.existsSync(seedMembersPath)) {
-    fs.copyFileSync(seedMembersPath, membersPath);
-    return;
-  }
-  fs.writeFileSync(membersPath, "[]\n");
+async function sessionEmail(req) {
+  const { member } = await currentMember(req);
+  return member?.emailVerified ? member.email : "";
 }
 
-function readMembers() {
-  try {
-    ensureMembersFile();
-    return JSON.parse(fs.readFileSync(membersPath, "utf8"));
-  } catch {
-    return [];
-  }
-}
-
-function writeMembers(members) {
-  ensureMembersFile();
-  fs.writeFileSync(membersPath, `${JSON.stringify(members, null, 2)}\n`);
-}
-
-function cookies(req) {
-  return Object.fromEntries(
-    (req.headers.cookie || "")
-      .split(";")
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part) => {
-        const index = part.indexOf("=");
-        return [decodeURIComponent(part.slice(0, index)), decodeURIComponent(part.slice(index + 1))];
-      }),
-  );
-}
-
-function sessionEmail(req) {
-  const email = cookies(req).axa_email || "";
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
-}
-
-function sessionProvider(req) {
-  const provider = cookies(req).axa_provider || "";
-  return provider === "google-local" || provider === "manual" ? provider : "";
+async function sessionProvider(req) {
+  const { member } = await currentMember(req);
+  if (!member?.emailVerified) return "";
+  return member.authProvider === "google-local" ? "google-local" : "password";
 }
 
 function identityFor(email, provider) {
@@ -106,19 +63,10 @@ function googleAuthInfo() {
   };
 }
 
-function setSession(res, email, provider) {
-  const base = "Path=/; Max-Age=2592000; SameSite=Lax";
-  res.setHeader("set-cookie", [
-    `axa_email=${encodeURIComponent(email)}; ${base}`,
-    `axa_provider=${encodeURIComponent(provider)}; ${base}`,
-  ]);
-}
-
-function clearSession(res) {
-  res.setHeader("set-cookie", [
-    "axa_email=; Path=/; Max-Age=0; SameSite=Lax",
-    "axa_provider=; Path=/; Max-Age=0; SameSite=Lax",
-  ]);
+async function clearSession(req, res) {
+  const { sessionId } = await currentMember(req);
+  if (sessionId) await deleteSession(sessionId);
+  clearSessionCookie(req, res);
 }
 
 function flag(value) {
@@ -173,10 +121,10 @@ async function readForm(req) {
   return Object.fromEntries(new URLSearchParams(raw));
 }
 
-function issueCardToken(members, member) {
+async function issueCardToken(member) {
   if (member.cardToken) return member.cardToken;
   member.cardToken = randomBytes(18).toString("hex");
-  writeMembers(members);
+  await saveMember(member);
   return member.cardToken;
 }
 
@@ -363,6 +311,7 @@ export function attachApi(middlewares) {
       return;
     }
     try {
+      if (await handleMemberRoute(req, res, url, { send, readForm })) return;
       await route(req, res, url);
     } catch (error) {
       send(res, 500, { error: error.message || "Server error" });
@@ -476,7 +425,7 @@ async function route(req, res, url) {
     return;
   }
   if (url.pathname === "/api/listings" && req.method === "GET") {
-    const members = readMembers().filter((member) => member.publishConsent !== false);
+    const members = (await listMembers()).filter((member) => member.publishConsent === true);
     const cursor = url.searchParams.get("cursor");
     const start = cursor ? members.findIndex((member) => member.publicKey === cursor) + 1 : 0;
     const page = members.slice(Math.max(0, start), Math.max(0, start) + 25);
@@ -490,110 +439,79 @@ async function route(req, res, url) {
     return;
   }
   if (url.pathname === "/api/session" && req.method === "GET") {
-    const email = sessionEmail(req);
-    const provider = email ? sessionProvider(req) : "";
-    const members = readMembers();
-    const member = email ? members.find((item) => item.email === email) : null;
-    if (member) issueCardToken(members, member);
+    const { member } = await currentMember(req);
+    const email = member?.email || "";
+    const provider = member ? (member.authProvider === "google-local" ? "google-local" : "password") : "";
+    if (member?.emailVerified) await issueCardToken(member);
     send(res, 200, {
       email,
       provider,
       identity: email ? identityFor(email, provider) : null,
       google: googleAuthInfo(),
-      member: member ? { ...member, profilePath: `/anggota/${member.publicKey}` } : null,
+      verified: Boolean(member?.emailVerified),
+      pendingVerification: Boolean(member && !member.emailVerified),
+      member: member
+        ? {
+            ...member,
+            passwordHash: undefined,
+            ...publicAccount(member),
+            profilePath: `/anggota/${member.publicKey}`,
+          }
+        : null,
     });
     return;
   }
   if (url.pathname === "/api/session" && req.method === "POST") {
     const body = await readForm(req);
     if (body.action === "signout") {
-      clearSession(res);
+      await clearSession(req, res);
       send(res, 200, { ok: true });
       return;
     }
-    if (body.provider === "google-local" || body.profileId) {
-      const profile = localGoogleProfiles.find((item) => item.id === String(body.profileId || ""));
-      if (!profile) {
-        send(res, 400, { code: "bad_profile", error: "Choose a sample profile from the local Google sign-in." });
-        return;
-      }
-      setSession(res, profile.email, "google-local");
-      send(res, 200, {
-        email: profile.email,
-        provider: "google-local",
-        identity: identityFor(profile.email, "google-local"),
-        local: true,
-      });
-      return;
-    }
-    const email = String(body.email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      send(res, 400, { error: "Enter a valid email to open a local member session." });
-      return;
-    }
-    setSession(res, email, "manual");
-    send(res, 200, { email, provider: "manual" });
+    send(res, 400, {
+      code: "use_password",
+      error: "Sign in with email and password, then verify the membership email.",
+    });
     return;
   }
   if (url.pathname === "/api/membership-card" && req.method === "GET") {
-    const members = readMembers();
+    const members = await listMembers();
     const token = url.searchParams.get("token") || "";
-    const email = sessionEmail(req);
+    const email = await sessionEmail(req);
     const member = (token && members.find((item) => item.cardToken && item.cardToken === token)) || (email && members.find((item) => item.email === email));
     if (!member) {
       send(res, 404, { error: "Membership card not found." });
       return;
     }
-    issueCardToken(members, member);
+    await issueCardToken(member);
     const pdf = membershipCardPdf(member);
     sendPdf(res, pdf, `AfriXAsia-${member.membershipId || "card"}.pdf`);
     return;
   }
   if (url.pathname === "/api/registration" && req.method === "POST") {
-    const sessionMail = sessionEmail(req);
+    const sessionMail = await sessionEmail(req);
     const body = await readForm(req);
-    const members = readMembers();
+    const members = await listMembers();
     if (body.action === "delete") {
       if (!sessionMail) {
         send(res, 401, { code: "need_session", error: "Sign in before deleting a membership." });
         return;
       }
-      const index = members.findIndex((item) => item.email === sessionMail);
-      if (index >= 0) members.splice(index, 1);
-      writeMembers(members);
+      const existing = members.find((item) => item.email === sessionMail);
+      if (existing) await deleteMember(existing.id);
       send(res, 200, { deleted: true });
       return;
     }
-    const authPath =
-      body.authPath === "google" ? "google" : body.authPath === "manual" ? "manual" : sessionMail ? "google" : "manual";
-    let email = "";
-    let authProvider = "manual";
-    if (authPath === "google") {
-      if (!sessionMail) {
-        send(res, 400, {
-          code: "need_path",
-          error: "Choose a local Google profile or submit the manual form. A session is not required for manual registration.",
-        });
-        return;
-      }
-      email = sessionMail;
-      authProvider = sessionProvider(req) === "manual" ? "manual" : "google-local";
-    } else {
-      email = clip(body.email, 200).toLowerCase();
-      authProvider = "manual";
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      send(res, 400, { code: "need_email", error: "A valid contact email is required." });
-      return;
-    }
-    const index = members.findIndex((item) => item.email === email);
-    if (authPath === "manual" && index >= 0 && sessionMail !== email) {
-      send(res, 409, {
-        code: "email_taken",
-        error: "This email already has a membership. Sign in with the same address to update it.",
+    if (!sessionMail) {
+      send(res, 401, {
+        code: "need_session",
+        error: "Create and verify an AfriXAsia membership before publishing a Circle listing.",
       });
       return;
     }
+    const email = sessionMail;
+    const authProvider = (await sessionProvider(req)) || "password";
+    const index = members.findIndex((item) => item.email === email);
     const role = clip(body.role, 20);
     if (role !== "buyer" && role !== "supplier") {
       send(res, 400, { code: "bad_role", error: "Choose a buyer or supplier role." });
@@ -631,6 +549,7 @@ async function route(req, res, url) {
     const membershipId =
       previous?.membershipId || `AXA-${new Date().getFullYear()}-${String(members.length + 1).padStart(4, "0")}`;
     const member = {
+      ...(previous || {}),
       id: previous?.id || publicKey,
       publicKey,
       membershipId,
@@ -647,6 +566,7 @@ async function route(req, res, url) {
       description: offer,
       quantity: capacity,
       category,
+      sector: previous?.sector || category,
       listingType,
       originCountry: segment.originCountry,
       targetCountry: segment.targetCountry,
@@ -666,17 +586,20 @@ async function route(req, res, url) {
       createdAt: previous?.createdAt || now,
       updatedAt: now,
     };
-    if (index >= 0) members[index] = member;
-    else members.push(member);
-    writeMembers(members);
-    let mail = { sent: false, reason: "mail_not_configured" };
-    try {
-      mail = await sendWelcomeEmail(member, membershipCardPdf(member));
-    } catch (error) {
-      console.error("welcome mail", error instanceof Error ? error.message : "failed");
-      mail = { sent: false, reason: "mail_failed" };
+    await saveMember(member);
+    let mail = { sent: false, reason: previous?.welcomeSentAt ? "already_sent" : "mail_not_configured" };
+    if (!previous?.welcomeSentAt) {
+      try {
+        mail = await sendWelcomeEmail(member, membershipCardPdf(member));
+        if (mail.sent) {
+          member.welcomeSentAt = new Date().toISOString();
+          await saveMember(member);
+        }
+      } catch (error) {
+        console.error("welcome mail", error instanceof Error ? error.message : "failed");
+        mail = { sent: false, reason: "mail_failed" };
+      }
     }
-    if (authPath === "manual" && sessionMail !== email) setSession(res, email, "manual");
     send(res, 200, {
       saved: true,
       membershipId,

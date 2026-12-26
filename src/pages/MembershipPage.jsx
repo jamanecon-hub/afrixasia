@@ -39,7 +39,7 @@ export default function MembershipPage() {
                 "Un seul formulaire • Rôles acheteur et fournisseur • Intérêt, segment et capacités publiés • E-mail et téléphone privés sauf accord",
               )}
             </p>
-            <Link to="/daftar">{t("Already a member? Manage your profile", "Sudah menjadi anggota? Kelola profil", "Déjà membre ? Gérez votre profil")} →</Link>
+            <Link to="/masuk">{t("Already a member? Sign in", "Sudah menjadi anggota? Masuk", "Déjà membre ? Connexion")} →</Link>
           </div>
           <div className="membership-card">
             <div className="membership-card-top">

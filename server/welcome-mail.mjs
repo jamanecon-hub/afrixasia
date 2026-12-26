@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import nodemailer from "nodemailer";
 import { LINKEDIN_URL, TELEGRAM_URL } from "../shared/card-pdf.mjs";
 
@@ -14,13 +15,16 @@ function rows(member) {
   const pairs = [
     ["Nama / Name", member.name],
     ["Organisasi / Organization", organization],
+    ["Jabatan / Title", member.jobTitle],
     ["Peran / Role", member.role],
     ["Negara / Country", member.country],
     ["Email", member.email],
     ["Telepon / Phone", member.phone],
     ["Website", member.website],
     ["Minat / Interest", member.interest?.statement || member.title],
-    ["Sektor / Sector", member.category],
+    ["Sektor / Sector", member.sector || member.category],
+    ["Koridor / Corridor", member.corridor],
+    ["Bio", member.bio],
     ["Asal / Origin", member.originCountry],
     ["Tujuan / Target", member.targetCountry],
     ["Penawaran / Offer", member.description],
@@ -38,36 +42,62 @@ function rows(member) {
   return pairs.filter(([, value]) => String(value || "").trim());
 }
 
-function message(member) {
+function welcomeMessage(member) {
   const name = member.name || "member";
   const lines = rows(member);
   const text = [
-    `Halo ${name},`,
+    `Hello ${name},`,
     "",
-    "Selamat datang di AfriXAsia Circle. Kartu virtual Anda (depan dan belakang) terlampir.",
+    "Welcome to AfriXAsia membership. Your email is verified and your member desk is open.",
+    `Membership ID: ${member.membershipId || "pending"}`,
     "",
-    "Data yang Anda isi:",
+    "Your profile:",
     ...lines.map(([label, value]) => `${label}: ${value}`),
     "",
-    `Gabung grup Telegram: ${TELEGRAM_URL}`,
-    `Ikuti halaman LinkedIn AfriXAsia: ${LINKEDIN_URL}`,
+    `Questions: jaman@afrixasia.org`,
+    `Telegram: ${TELEGRAM_URL}`,
+    `LinkedIn: ${LINKEDIN_URL}`,
     "",
     "AfriXAsia · Asia · Africa",
-    "https://afrixasia.org/daftar",
+    "https://afrixasia.org/dashboard",
   ].join("\n");
-  const html = `<p>Halo ${escapeHtml(name)},</p>
-<p>Selamat datang di AfriXAsia Circle. Kartu virtual Anda, tampak depan dan belakang, terlampir pada email ini.</p>
-<p><strong>Data yang Anda isi</strong></p>
+  const html = `<p>Hello ${escapeHtml(name)},</p>
+<p>Welcome to AfriXAsia membership. Your email is verified and your member desk is open.</p>
+<p><strong>Membership ID:</strong> ${escapeHtml(member.membershipId || "pending")}</p>
+<p><strong>Your profile</strong></p>
 <table>${lines
     .map(([label, value]) => `<tr><td style="padding:4px 16px 4px 0;color:#5c6b7c">${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`)
     .join("")}</table>
-<p><a href="${TELEGRAM_URL}">Gabung grup Telegram AfriXAsia</a></p>
-<p><a href="${LINKEDIN_URL}">Ikuti halaman LinkedIn AfriXAsia</a></p>
+<p>Write to <a href="mailto:jaman@afrixasia.org">jaman@afrixasia.org</a> if you need the secretariat.</p>
+<p><a href="${TELEGRAM_URL}">Join the AfriXAsia Telegram group</a></p>
+<p><a href="${LINKEDIN_URL}">Follow AfriXAsia on LinkedIn</a></p>
 <p>AfriXAsia · Asia · Africa</p>`;
-  return { text, html };
+  return { text, html, subject: `Welcome to AfriXAsia membership, ${name}` };
+}
+
+function verificationMessage(member, verifyUrl) {
+  const name = member.name || "member";
+  const text = [
+    `Hello ${name},`,
+    "",
+    "Confirm your AfriXAsia membership by opening this link:",
+    verifyUrl,
+    "",
+    "The link expires in 24 hours. If you did not create this account, ignore this email.",
+    "",
+    "AfriXAsia · Asia · Africa",
+    "Contact: jaman@afrixasia.org",
+  ].join("\n");
+  const html = `<p>Hello ${escapeHtml(name)},</p>
+<p>Confirm your AfriXAsia membership by opening this link:</p>
+<p><a href="${escapeHtml(verifyUrl)}">${escapeHtml(verifyUrl)}</a></p>
+<p>The link expires in 24 hours. If you did not create this account, ignore this email.</p>
+<p>AfriXAsia · Asia · Africa<br>Contact: <a href="mailto:jaman@afrixasia.org">jaman@afrixasia.org</a></p>`;
+  return { text, html, subject: "Confirm your AfriXAsia membership" };
 }
 
 const DEFAULT_FROM = "AfriXAsia Secretariat <secretariat@afrixasia.org>";
+const DEFAULT_REPLY = "jaman@afrixasia.org";
 
 function plunkBase() {
   const raw = String(process.env.PLUNK_API_URL || "https://next-api.useplunk.com").replace(/\/+$/, "");
@@ -84,7 +114,7 @@ function addressOnly(value) {
 }
 
 function replyAddress() {
-  return String(process.env.MAIL_REPLY || addressOnly(fromHeader())).trim();
+  return String(process.env.MAIL_REPLY || DEFAULT_REPLY).trim();
 }
 
 function copyAddress() {
@@ -100,6 +130,7 @@ function publicDetail(detail) {
   return String(detail || "")
     .replace(/sk_[A-Za-z0-9._-]+/g, "sk_redacted")
     .replace(/pk_[A-Za-z0-9._-]+/g, "pk_redacted")
+    .replace(/re_[A-Za-z0-9._-]+/g, "re_redacted")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 180);
@@ -119,7 +150,22 @@ function mailFailure(detail) {
   return text ? { sent: false, reason: "mail_failed", detail: text } : { sent: false, reason: "mail_failed" };
 }
 
+function captureMail(entry) {
+  const file = process.env.MAIL_CAPTURE_FILE;
+  if (!file) return;
+  fs.appendFileSync(file, `${JSON.stringify({ ...entry, at: new Date().toISOString() })}\n`);
+}
+
 async function plunkSend({ to, subject, html, pdf, filename, reply }) {
+  const attachments = pdf
+    ? [
+        {
+          filename,
+          content: Buffer.from(pdf).toString("base64"),
+          contentType: "application/pdf",
+        },
+      ]
+    : undefined;
   const response = await fetch(`${plunkBase()}/v1/send`, {
     method: "POST",
     headers: {
@@ -132,13 +178,7 @@ async function plunkSend({ to, subject, html, pdf, filename, reply }) {
       body: html,
       from: parseFrom(fromHeader()),
       reply,
-      attachments: [
-        {
-          filename,
-          content: Buffer.from(pdf).toString("base64"),
-          contentType: "application/pdf",
-        },
-      ],
+      attachments,
     }),
   });
   if (response.ok) return { ok: true };
@@ -153,60 +193,31 @@ async function plunkSend({ to, subject, html, pdf, filename, reply }) {
   return { ok: false, detail };
 }
 
-async function sendWithPlunk(member, pdf, mail) {
-  const filename = `AfriXAsia-${member.membershipId || "card"}.pdf`;
-  const subject = `Selamat datang di AfriXAsia Circle, ${member.name}`;
-  const sent = await plunkSend({
-    to: { email: member.email, name: member.name },
+async function sendWithResend({ to, subject, text, html, pdf, filename, reply }) {
+  const payload = {
+    from: fromHeader(),
+    to: [to],
+    reply_to: reply,
     subject,
-    html: mail.html,
-    pdf,
-    filename,
-    reply: replyAddress(),
-  });
-  if (!sent.ok) return mailFailure(sent.detail);
-  const copy = copyAddress();
-  if (!copy || sameAddress(copy, member.email)) return { sent: true, channel: "plunk", copy: false };
-  const copied = await plunkSend({
-    to: copy,
-    subject: `[Salinan] ${subject}`,
-    html: `<p>Salinan otomatis email yang dikirim website ke ${escapeHtml(member.email)}. Balas pesan ini untuk menulis kepada anggota.</p>${mail.html}`,
-    pdf,
-    filename,
-    reply: member.email,
-  });
-  if (!copied.ok) return { sent: true, channel: "plunk", copy: false };
-  return { sent: true, channel: "plunk", copy: true };
-}
-
-async function sendWithResend(member, pdf, mail) {
+    text,
+    html,
+  };
+  if (pdf) {
+    payload.attachments = [{ filename, content: Buffer.from(pdf).toString("base64") }];
+  }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       authorization: `Bearer ${process.env.RESEND_API_KEY}`,
       "content-type": "application/json",
     },
-    body: JSON.stringify({
-      from: fromHeader(),
-      to: [member.email],
-      reply_to: replyAddress(),
-      bcc: copyAddress() && !sameAddress(copyAddress(), member.email) ? [copyAddress()] : undefined,
-      subject: `Selamat datang di AfriXAsia Circle, ${member.name}`,
-      text: mail.text,
-      html: mail.html,
-      attachments: [
-        {
-          filename: `AfriXAsia-${member.membershipId || "card"}.pdf`,
-          content: Buffer.from(pdf).toString("base64"),
-        },
-      ],
-    }),
+    body: JSON.stringify(payload),
   });
   if (!response.ok) return { sent: false, reason: "mail_failed" };
   return { sent: true, channel: "resend" };
 }
 
-async function sendWithSmtp(member, pdf, mail) {
+async function sendWithSmtp({ to, subject, text, html, pdf, filename, reply }) {
   const port = Number(process.env.SMTP_PORT || 587);
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
@@ -214,29 +225,74 @@ async function sendWithSmtp(member, pdf, mail) {
     secure: process.env.SMTP_SECURE === "true" || port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" } : undefined,
   });
-  await transport.sendMail({
+  const mail = {
     from: fromHeader(),
-    to: member.email,
-    replyTo: replyAddress(),
-    bcc: copyAddress() && !sameAddress(copyAddress(), member.email) ? copyAddress() : undefined,
-    subject: `Selamat datang di AfriXAsia Circle, ${member.name}`,
-    text: mail.text,
-    html: mail.html,
-    attachments: [
-      {
-        filename: `AfriXAsia-${member.membershipId || "card"}.pdf`,
-        content: Buffer.from(pdf),
-        contentType: "application/pdf",
-      },
-    ],
-  });
+    to,
+    replyTo: reply,
+    subject,
+    text,
+    html,
+  };
+  if (pdf) {
+    mail.attachments = [{ filename, content: Buffer.from(pdf), contentType: "application/pdf" }];
+  }
+  await transport.sendMail(mail);
   return { sent: true, channel: "smtp" };
 }
 
-export async function sendWelcomeEmail(member, pdf) {
-  const mail = message(member);
-  if (process.env.PLUNK_SECRET_KEY) return sendWithPlunk(member, pdf, mail);
-  if (process.env.RESEND_API_KEY) return sendWithResend(member, pdf, mail);
-  if (process.env.SMTP_HOST) return sendWithSmtp(member, pdf, mail);
+async function deliver({ to, name, subject, text, html, pdf, filename }) {
+  captureMail({ to, subject, text, html, verifyUrl: /https?:\/\/\S+verify-email\?token=\S+/.exec(text)?.[0] || "" });
+  const reply = replyAddress();
+  if (process.env.PLUNK_SECRET_KEY) {
+    const sent = await plunkSend({
+      to: { email: to, name },
+      subject,
+      html,
+      pdf,
+      filename,
+      reply,
+    });
+    if (!sent.ok) return mailFailure(sent.detail);
+    return { sent: true, channel: "plunk" };
+  }
+  if (process.env.RESEND_API_KEY) return sendWithResend({ to, subject, text, html, pdf, filename, reply });
+  if (process.env.SMTP_HOST) return sendWithSmtp({ to, subject, text, html, pdf, filename, reply });
   return { sent: false, reason: "mail_not_configured" };
 }
+
+export async function sendWelcomeEmail(member, pdf) {
+  const mail = welcomeMessage(member);
+  const filename = `AfriXAsia-${member.membershipId || "card"}.pdf`;
+  try {
+    return await deliver({
+      to: member.email,
+      name: member.name,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      pdf,
+      filename,
+    });
+  } catch (error) {
+    console.error("welcome mail", error instanceof Error ? error.message : "failed");
+    return { sent: false, reason: "mail_failed" };
+  }
+}
+
+export async function sendVerificationEmail(member, verifyUrl) {
+  const mail = verificationMessage(member, verifyUrl);
+  try {
+    return await deliver({
+      to: member.email,
+      name: member.name,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+    });
+  } catch (error) {
+    console.error("verification mail", error instanceof Error ? error.message : "failed");
+    return { sent: false, reason: "mail_failed" };
+  }
+}
+
+export { copyAddress, sameAddress };
